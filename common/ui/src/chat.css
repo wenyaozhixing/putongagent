@@ -1,0 +1,1875 @@
+/* ==========================================================================
+   Chat view — DSH-inspired design
+   Light surface, system font stack, refined bubbles, professional composer.
+   ========================================================================== */
+
+/* 对话栏宽度：正文、输入框、提示行、后台任务行、派活面板共用这一个值。
+   必须同一条竖线——各自写死会左右错开（气泡和输入框不齐）。
+   820/860 那种窄列在宽屏上左右会空出 140px 以上，正文略长就折行，所以放宽到 1080；
+   但不再往上加：一行超过约 140 字符，眼睛回行会找不到开头。 */
+:root {
+  --chat-col: min(1080px, 100%);
+}
+
+/* workspace-main uses flex column so page-content always fills the remaining
+   height, regardless of whether the optional error banner renders. */
+.workspace-main {
+  min-width: 0;
+  min-height: 0;
+  height: calc(100vh - 46px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.workspace-main > .page-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.chat-content {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* 两列：左边对话，右边预览抽屉。抽屉缺省不存在，第二列宽度 auto 就退化成 0，
+   所以"没开预览"和"以前"逐像素一样。 */
+.chat-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chat-panel {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+/* --- Messages ----------------------------------------------------------- */
+.messages {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 28px 28px 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 聊天气泡区自己的滚动条只有 6px（全站默认 10px，见 styles.css）：这里内容密度高，滑块再宽就挤压正文。
+   注意别在这里补 scrollbar-width/scrollbar-color：Chromium 见到非 auto 的这两个属性会整个忽略
+   ::-webkit-scrollbar*，反而退回带箭头的原生滚动条。 */
+.messages::-webkit-scrollbar { width: 6px; }
+.messages::-webkit-scrollbar-track { background: transparent; }
+.messages::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+
+.messages-inner {
+  width: var(--chat-col);
+  margin: 0 auto;
+  padding-bottom: 4px;
+}
+
+/* 「回到底部」：只在用户往上翻了（停止贴底跟随）时出现。sticky 让它在滚动容器里停在可见底边。 */
+.jump-bottom {
+  position: sticky;
+  bottom: 8px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin: 10px auto 0;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .1);
+}
+.jump-bottom:hover { background: var(--surface-3); color: var(--text); }
+
+/* 每条消息一个复制键：常显但压得很低，悬停才提亮，免得整屏都是图标。 */
+.message-actions { display: flex; justify-content: flex-end; margin-top: 4px; }.copy-button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: .6;
+  transition: opacity .15s, background .15s, color .15s;
+}
+.copy-button:hover { opacity: 1; background: var(--surface-4); color: var(--text); }
+
+.message-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.message-row.user {
+  justify-content: flex-end;
+}
+
+.message-avatar {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--surface-4);
+  color: var(--text-muted);
+}
+
+.message-body {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.message-row.user .message-body {
+  max-width: 78%;
+  align-items: flex-end;
+}
+
+.message-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 2px;
+}
+
+.message-name {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.message-time {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.message-bubble {
+  padding: 10px 16px;
+  font-size: var(--fs-lg);
+  line-height: 1.75;
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+}
+
+/* 段距归零只对用户气泡：助手回答要有 16px 段落节奏（见下方 Markdown rendering）。
+   这条特异性 0,1,1，比下面所有 :where() 规则的 0,1,0 都高——不收窄会把整篇回答压成一坨。 */
+.message-row.user .message-bubble p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.message-row.user .message-bubble p.user-text {
+  white-space: pre-wrap;
+}
+
+/* 助手回答：去气泡，退回「文档流」（对标 DSH AssistantMarkdown 的全宽叙述）。
+   气泡是「一条消息」的视觉语言，适合一两句；一条带四级标题 + 表格 + 代码块的长答案
+   被圆角卡片框住时，外框和内部的代码块/表格/引用三层表面互相打架，读不出层次。
+   用户气泡、头像、名字/时间、复制键一律不动。 */
+.message-row.assistant .message-bubble {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+  font-size: var(--md-font-size);
+  line-height: var(--md-line-height);
+}
+
+.message-row.user .message-bubble {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text);
+  background: var(--bubble-user);
+  border: 1px solid var(--link-ring);
+  border-radius: 22px 22px 4px 22px;
+}
+
+.message-bubble-icon {
+  flex: 0 0 auto;
+  margin-top: 4px;
+  color: var(--link);
+}
+
+/* --- Waiting indicator --------------------------------------------------- */
+.agent-waiting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 22px;
+  padding: 12px 16px;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+  background: var(--surface-cool);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  max-width: 240px;
+}
+
+.waiting-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.waiting-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--link-bright);
+  animation: chat-dot 1.2s ease-in-out infinite;
+}
+
+.waiting-dots i:nth-child(2) { animation-delay: 0.15s; }
+.waiting-dots i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes chat-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* --- Error --------------------------------------------------------------- */
+.execution-error {
+  margin: 4px 0 16px;
+  padding: 11px 14px;
+  border: 1px solid var(--bad-soft-border);
+  border-radius: 10px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: var(--fs-md);
+}
+
+/* --- Composer ------------------------------------------------------------ */
+.composer-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 12px 28px 4px;
+  border-top: 1px solid var(--hairline);
+  background: var(--surface);
+  z-index: 2;
+}
+
+.composer {
+  position: relative;
+  width: var(--chat-col);
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 8px 8px 8px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgba(15, 17, 21, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.composer-attachments {
+  flex-basis: 100%;
+}
+
+/* 文件正拖在输入框上：整块变成落点（虚线蓝框 + 居中提示），别让光标暗示「会插到文字里」。 */
+.composer.is-dropping {
+  border-style: dashed;
+  border-color: var(--link-bright);
+  background: var(--link-soft);
+}
+
+.composer-drop-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: inherit;
+  background: var(--link-soft);
+  color: var(--link);
+  font-size: var(--fs-md);
+  pointer-events: none;
+}
+
+.composer:focus-within {
+  border-color: var(--link-bright);
+  box-shadow: 0 0 0 3px var(--link-ring), 0 8px 28px rgba(15, 17, 21, 0.08);
+}
+
+.composer textarea {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: calc(3.2em + 16px);
+  max-height: 200px;
+  min-width: 0;
+  resize: none;
+  overflow-y: auto;
+  padding: 8px 2px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  line-height: 1.6;
+  scrollbar-width: none;
+}
+
+.composer textarea::-webkit-scrollbar { display: none; }
+
+.send {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-fg);
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.send:hover {
+  background: var(--accent-hover);
+}
+
+/* Stop button (replaces send while the Agent is executing) */
+.send.stop {
+  background: var(--danger);
+}
+
+.send.stop:hover {
+  background: var(--danger-strong);
+}
+
+.send.stop:active {
+  transform: scale(0.94);
+}
+
+.send:active {
+  transform: scale(0.94);
+}
+
+.send:disabled {
+  background: var(--surface-5);
+  color: var(--text-muted);
+  cursor: default;
+  transform: none;
+}
+
+.composer-hint {
+  width: var(--chat-col);
+  margin: 8px auto 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+/* --- 后台任务 -------------------------------------------------------------
+ * 清单本体在 `jobs/jobs.css`（收起一行、点开展开）；这里只留位置说明。 */
+
+/* --- 排队中的消息 ---------------------------------------------------------
+ * 一轮在跑时用户接着敲的内容排在这里：可见、可撤回，等服务端空闲后自动发出去。
+ * 它必须比输入框“轻”，心思在输入框上，不要抢视线。 */
+.composer-queue {
+  width: var(--chat-col);
+  margin: 0 auto 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+
+.composer-queue-head {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.composer-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.composer-queue-index {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-5);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.composer-queue-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-queue-drop {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.composer-queue-drop:hover { background: var(--surface-5); color: var(--text); }
+
+/* --- Empty state --------------------------------------------------------- */
+.chat-page-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/*
+ * Placeholder while the tab is still reading its session back. Mirrors the shape of a conversation
+ * (a few stacked rows) so the switch to real content is a fill-in, not a jump; no text, because the
+ * only honest thing to say right now is nothing.
+ */
+.chat-loading {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chat-loading span {
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--hairline), var(--hairline-strong), var(--hairline));
+  background-size: 200% 100%;
+  animation: chat-loading-sweep 1.4s ease-in-out infinite;
+}
+
+.chat-loading span:nth-child(1) { width: 42%; }
+.chat-loading span:nth-child(2) { width: 78%; }
+.chat-loading span:nth-child(3) { width: 60%; }
+
+@keyframes chat-loading-sweep {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-loading span { animation: none; }
+}
+
+.chat-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  max-width: 320px;
+  padding: 36px 32px;
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.chat-empty-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--bubble-user);
+  color: var(--link);
+}
+
+.chat-empty-card strong {
+  color: var(--text);
+  font-size: var(--fs-lg);
+}
+
+.chat-empty-card span {
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+}
+
+.chat-empty-card .primary {
+  margin-top: 6px;
+}
+
+/* --- Responsive ---------------------------------------------------------- */
+@media (max-width: 720px) {
+  .messages { padding: 24px 16px 20px; }
+  .composer-wrap { padding: 10px 16px 4px; }
+  .composer { border-radius: 22px; padding: 8px 8px 8px 15px; }
+  .message-body { max-width: 88%; }
+  .message-bubble { font-size: var(--fs-lg); }
+  .chat-page-empty { padding: 16px; }
+}
+
+/* --- Collapsible sidebar -------------------------------------------------- */
+.workspace-shell {
+  height: calc(100vh - 46px);
+  min-height: 0;
+  overflow: hidden;
+  grid-template-columns: 264px minmax(0, 1fr);
+  transition: grid-template-columns 0.18s ease;
+}
+
+.workspace-shell.sb-collapsed {
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+
+.sidebar {
+  position: relative;
+  padding: 8px 10px 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* 折叠按钮不再单独占一行（那一行连同间距要吃掉约 30px），改为浮动在侧栏右上角，
+   与身份行同高——首屏直接从身份行开始。身份行右侧留出 34px 让位给按钮（见 styles.css .side-agent）。 */
+.sidebar-toggle {
+  display: flex;
+  justify-content: flex-end;
+  position: absolute;
+  top: 14px;
+  right: 8px;
+  margin: 0;
+}
+
+/* 按钮是「看得见但不抢眼」的控件：透明底、无边框，悬停才浮出浅底。
+   top 按身份行中线算（侧栏 padding 8 + 身份行上留白 2 + 头像 36/2 = 28，减去按钮半高 14），
+   否则会跟头像错开半行；不显式定底色时浏览器会给按钮默认灰底，看着像一块没对齐的零件。 */
+.sidebar-toggle .icon-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.sidebar-toggle .icon-button:hover {
+  background: var(--surface-4);
+  color: var(--text);
+}
+
+.workspace-shell.sb-collapsed .sidebar {
+  padding: 10px 8px;
+  align-items: center;
+}
+
+.workspace-shell.sb-collapsed .sidebar-toggle {
+  position: static;
+  justify-content: center;
+  width: 100%;
+}
+
+.workspace-shell.sb-collapsed .sidebar .side-agent,
+.workspace-shell.sb-collapsed .sidebar .new-chat,
+.workspace-shell.sb-collapsed .sidebar .nav-list,
+.workspace-shell.sb-collapsed .sidebar .session-section,
+.workspace-shell.sb-collapsed .sidebar .archived-toggle,
+.workspace-shell.sb-collapsed .sidebar .archived-list {
+  display: none;
+}
+
+.workspace-shell.sb-collapsed .workspace-header {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+@media (max-width: 720px) {
+  .workspace-shell.sb-collapsed { grid-template-columns: 1fr; }
+}
+
+/* --- Session "..." menu -------------------------------------------------- */
+.session-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+/* 置顶标记：行首常驻图钉，标题让出一点位置（不用悬停才出现的按钮，触屏也要看得见）。 */
+.session-row.pinned .session-item { padding-left: 24px; }
+.session-pin { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); color: var(--accent); }
+.session-item {
+  flex: 1;
+  min-width: 0;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  /* Keep the title clear of the absolutely-positioned ⋮ so the pill can span the full
+     row width and line up with the sidebar's other full-width controls. */
+  padding-right: 30px;
+}
+.session-menu-btn {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity .12s;
+}
+.session-row:hover .session-menu-btn { opacity: 1; }
+.session-menu-btn:hover { background: var(--surface-4); color: var(--text-secondary); }
+.session-menu {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  min-width: 110px;
+  padding: 4px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(15, 17, 21, 0.16);
+  z-index: 20;
+}
+.session-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.session-menu-item:hover { background: var(--surface-cool); }
+.session-menu-item.danger { color: var(--bad); }
+.session-menu-item.danger:hover { background: var(--danger-soft); }
+
+/* --- Archived sessions section ------------------------------------------- */
+.archived-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 9px 6px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: .12em;
+  cursor: pointer;
+  user-select: none;
+}
+.archived-toggle:hover { color: var(--text-muted); }
+.archived-list {
+  margin-top: 4px;
+  opacity: .7;
+}
+.archived-list:hover { opacity: 1; }
+
+/* --- Session search + "more" -------------------------------------------- */
+.session-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* Full width so it lines up with 新对话 / nav items / session pills above and below. */
+  margin: 0 0 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.session-search:focus-within { border-color: var(--border-strong); color: var(--text-muted); }
+.session-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.session-search-clear {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.session-search-clear:hover { background: var(--surface-4); color: var(--text-secondary); }
+.session-more {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 7px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.session-more:hover { background: var(--surface-4); color: var(--text-secondary); }
+.session-empty {
+  margin: 6px 9px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+/* --- Settings runtime picker -------------------------------------------- */
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--hairline);
+}
+
+.settings-card select,
+.settings-card input {
+  padding: 8px 10px;
+  border: 1px solid var(--border-input);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  min-width: 240px;
+}
+
+.settings-card select:disabled,
+.settings-card input:disabled {
+  opacity: 0.6;
+}
+
+/* Live streaming caret */
+.stream-caret{display:inline-block;width:2px;height:1em;background:currentColor;margin-left:2px;vertical-align:text-bottom;animation:stream-blink 1s steps(2,end) infinite}
+@keyframes stream-blink{50%{opacity:0}}
+
+/* Live tool-execution waiting line */
+.tool-waiting{display:inline-flex;align-items:center;gap:8px}
+.tool-waiting code{background:rgba(127,127,127,.12);border:1px solid rgba(127,127,127,.25);border-radius:6px;padding:1px 7px;font-size: var(--fs-sm);color:inherit;opacity:.85}
+.tool-chip{font-size: var(--fs-xs);text-transform:uppercase;letter-spacing:.04em;opacity:.55}
+
+/* 当前回合的活动头（常驻一行）：阶段 + 工具 + 时长。
+   它现在是过程块的头（见 TraceBlocks），不再是屏幕底部单独的一行——状态必须贴着它描述的过程。 */
+.run-spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(120,120,120,.22);border-top-color:var(--link-bright);animation:run-spin .8s linear infinite;flex:0 0 auto}
+@keyframes run-spin{to{transform:rotate(360deg)}}
+.run-tool{background:var(--surface-4);border:1px solid var(--border);border-radius:6px;padding:0 6px;font-size: var(--fs-xs);color:var(--text-muted)}
+.run-elapsed{font-variant-numeric:tabular-nums;color:var(--text-muted);font-size: var(--fs-xs)}
+/* Runtime notice (provider retry): a warning line in the trace, not part of thinking/answer text.
+   Border/background are graphics; the text uses the --warn token (≥4.5:1 on this fill). */
+.run-notice{display:flex;align-items:flex-start;gap:6px;margin:10px 4px 2px;padding:6px 10px;border:1px solid var(--warn-soft-border);border-radius:9px;background:var(--warn-soft);color:var(--warn);font-size: var(--fs-sm);line-height:1.5;word-break:break-word}
+.run-notice svg{margin-top:2px;flex:0 0 auto}
+.run-idle{color:var(--warn);font-size: var(--fs-xs)}
+/* 过程块：连续的思考 / 工具调用合到一块，折叠时露出最近三条动作摘要（一行一条）。
+   左侧一条细线而不是一张卡片：卡片是给内容的，过程是给脉络的——一回合堆几张卡片就是「乱」。 */
+.run-trace{margin:10px 4px 4px;border-left:2px solid var(--border);padding-left:10px}
+.run-trace.is-error{border-left-color:var(--bad)}
+.run-trace-head{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:4px 2px;border:0;background:none;font:inherit;font-size: var(--fs-sm);color:var(--text-secondary);cursor:pointer;text-align:left;flex-wrap:wrap}
+.run-trace-head:hover .run-trace-title{color:var(--link-bright)}
+.run-trace-title{font-weight:600;color:var(--text)}
+/* 折叠态露出的最近三条动作：每条一行、一行一个语义单元（思考 / bash / edit）。 */
+.run-actions{display:flex;flex-direction:column;gap:1px;margin-top:1px}
+.run-action{display:flex;gap:6px;font-size: var(--fs-xs);line-height:1.6;color:var(--text-muted);white-space:nowrap}
+.run-action-kind{flex:0 0 auto;min-width:2.4em;color:var(--text-secondary)}
+.run-action-flag{flex:0 0 auto;color:var(--bad);font-weight:600}
+/* 「后台运行」：折叠态与工具头部都要看得见——转后台是用户最关心的一件事，不能只藏在展开的输出里。 */
+.run-action-bg{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:0 6px;font-size: var(--fs-xs);line-height:16px;color:var(--text-muted)}
+/* 摘要占满剩余宽度、按**真实宽度**省略（flex:1 + min-width:0 才让 ellipsis 生效）——
+   固定字数截断会让宽屏白白空半行。 */
+.run-action-text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.run-action.is-error .run-action-kind,.run-action.is-error .run-action-text{color:var(--bad)}
+.run-trace-body{display:flex;flex-direction:column;gap:8px;padding:8px 0 2px}
+/* `contain` 会把思考块的滚动链掐断：鼠标停在思考文字上滚轮只滚这块，到顶后页面不动，
+   看起来就是「思考时滚不动」。这里要链给 `.messages`，所以用默认的 auto。 */
+.run-trace-thinking{white-space:pre-wrap;word-break:break-word;color:var(--text-muted);font-size: var(--fs-sm);line-height:1.6;max-height:min(240px,30vh);overflow:auto;overscroll-behavior:auto}
+/* 过程中的插话：它就是助手说的一段正文（和末尾的答案是同一条消息、同一个说话人），所以用正常气泡
+   显示，只是时间线位置留在它被说出来的那一刻。折进答案行里（is-nested）时不重复头像和"助手"，
+   气泡左缘与答案气泡对齐——外层那行已经交代了是谁在说。 */
+.said-row.is-nested{margin:2px 0 8px}
+.said-row.is-nested .message-avatar,.said-row.is-nested .message-meta{display:none}
+.run-trace-body .run-tool-block{margin:0;padding-left:0;border-left:0}
+/* 折叠的工具块：露一行命令 */
+.run-tool-preview{margin:2px 0 0;font-size: var(--fs-xs);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run-tool-preview code{background:none;color:var(--text-secondary)}
+/* 文件编辑：折叠露前后各四行上下文 / 展开看整段 */
+.run-diff{margin:4px 0 0;border:1px solid var(--codeblock-border);border-radius:6px;overflow:hidden;background:var(--surface-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size: var(--fs-xs);line-height:1.55}
+.run-diff-line{padding:0 8px;white-space:pre-wrap;word-break:break-word;color:var(--text-muted)}
+.run-diff-line.add{background:rgba(63,140,74,.10);color:var(--ok)}
+.run-diff-line.del{background:rgba(184,74,74,.10);color:var(--bad)}
+.run-diff-line.ctx{opacity:.65}
+.run-diff-sign{display:inline-block;width:1ch;margin-right:6px;opacity:.65;user-select:none}
+/* --- Tool call block: header + command + output --------------------------- */
+/* 编辑块与过程块同一条脊：左侧细线。里面有 diff 这块真内容时才用卡片。 */
+.run-tool-block{margin:8px 4px 4px;border-left:2px solid var(--border);padding-left:10px}
+.run-tool-block.is-error{border-left-color:var(--bad)}
+.run-tool-head{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:4px 2px;border:0;background:none;font:inherit;font-size: var(--fs-sm);color:var(--text-secondary);cursor:pointer;text-align:left;flex-wrap:wrap}
+.run-tool-head:hover .run-tool-name{color:var(--link-bright)}
+.run-tool-name{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size: var(--fs-sm);color:var(--text);background:var(--surface-4);border:1px solid var(--border);border-radius:6px;padding:0 6px}
+/* 路径完整显示，不省略：超长时在任意位置换行（头部本身 flex-wrap），而不是截成 …/self-improve-age… */
+.run-diff-path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size: var(--fs-xs);color:var(--text-muted);white-space:normal;overflow-wrap:anywhere;min-width:0}
+.run-diff-stat{display:inline-flex;gap:5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size: var(--fs-xs);font-variant-numeric:tabular-nums}
+.run-diff-stat b{color:var(--ok);font-weight:600}
+.run-diff-stat i{color:var(--bad);font-style:normal}
+/* 展开后的「收起」：长块在屏幕上一直往下滚时，头部早就滚出视野了，收回的按钮必须贴在内容末尾。 */
+.run-fold{display:flex;align-items:center;gap:4px;margin:4px 0 0;padding:3px 0;border:0;background:none;font:inherit;font-size: var(--fs-xs);color:var(--text-muted);cursor:pointer}
+.run-fold:hover{color:var(--link-bright)}
+.run-tool-chevron{margin-left:auto;color:var(--text-muted);transition:transform .15s ease}
+.run-tool-chevron.open{transform:rotate(180deg)}
+.run-tool-body{display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}
+.run-tool-input,.run-tool-output{margin:0;padding:8px 10px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size: var(--fs-sm);line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:min(300px,40vh);overflow:auto;overscroll-behavior:auto}
+.run-tool-input{background:var(--surface-4);color:var(--text-secondary)}
+.run-tool-output{background:var(--surface-4);color:var(--text);border:1px solid var(--codeblock-border)}
+.run-tool-block.is-error .run-tool-output{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-soft-border)}
+.run-tool-pending{color:var(--text-muted);font-size: var(--fs-sm);padding:2px 0}
+.run-spinner.small{width:11px;height:11px;border-width:1.5px}
+
+/* --- Markdown rendering ---------------------------------------------------
+   规范来源：docs/详细设计/answer-format/spec-tokens.md（对标 DSH 的 markdown 排版）
+   react-markdown 的产物是裸标签，只能靠「容器 + 标签」选；元素选择器统一包 :where()
+   把特异性压到 0,1,0，让 .legal-body h2 / .message-row.user … p 这类既有 0,1,1 规则
+   稳定胜出（改回答排版不会顺带改法务页/帮助页/市场详情，它们共用 .md-body）。
+   ------------------------------------------------------------------------ */
+
+.md-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: var(--md-font-size);
+  line-height: var(--md-line-height);
+}
+
+/* 首块不悬空；末尾**不**归零：流式追加时归零会让上一块的 16px 下边距一次性补回，整段上跳 */
+.md-body > :where(:first-child) { margin-top: 0; }
+
+/* --- 段落 ---------------------------------------------------------------- */
+.md-body :where(p) { margin: var(--md-gap) 0; white-space: normal; }
+
+/* --- 标题：绝对阶梯 + 32/16 节奏 ----------------------------------------- */
+.md-body :where(h1, h2, h3, h4, h5, h6) {
+  margin: var(--md-gap-heading) 0 var(--md-gap);
+  color: var(--text);
+  font-weight: var(--md-weight-heading);
+  line-height: 1.35;
+}
+.md-body :where(h1) { font-size: var(--md-h1-size); line-height: var(--md-h1-height); }
+.md-body :where(h2) { font-size: var(--md-h2-size); line-height: var(--md-h2-height); }
+.md-body :where(h3) { font-size: var(--md-h3-size); line-height: var(--md-h3-height); }
+.md-body :where(h4, h5, h6) {
+  margin: var(--md-gap) 0;
+  font-size: var(--md-h4-size);
+  line-height: var(--md-h4-height);
+  font-weight: var(--md-weight-h4);
+}
+/* 标题里的 **加粗** 不该再加粗（本身已经是粗体） */
+.md-body :where(h1, h2, h3, h4, h5, h6) :where(strong, b) { font-weight: inherit; }
+/* h4-h6 后面紧跟列表：两侧各收到 8px（只写一侧，另一侧会塌回 16） */
+.md-body :where(h4, h5, h6):has(+ :where(ul, ol)) { margin-bottom: var(--md-gap-tight); }
+.md-body :where(h4, h5, h6) + :where(ul, ol) { margin-top: var(--md-gap-tight); }
+
+/* --- 行内语气 ------------------------------------------------------------ */
+.md-body :where(strong, b) { font-weight: var(--md-weight-strong); }
+.md-body :where(em, i) { font-style: italic; }
+.md-body :where(del, s) { color: var(--text-muted); }
+.md-body :where(sup, sub) { font-size: 0.75em; line-height: 0; }
+
+/* --- 链接：静默态无下划线，悬停虚线，键盘焦点用环 ------------------------ */
+.md-body :where(a) { color: var(--link); font-weight: 500; text-decoration: none; border-radius: 3px; }
+.md-body :where(a):hover,
+.md-body :where(a):focus { outline: none; text-decoration: underline dotted var(--link); text-underline-offset: 3px; }
+.md-body :where(a):focus-visible { box-shadow: 0 0 0 2px var(--link-ring-strong); }
+
+/* --- 列表 ---------------------------------------------------------------- */
+.md-body :where(ul, ol) { margin: var(--md-gap) 0; padding-left: var(--md-list-indent); }
+.md-body :where(li) { margin: 0; }
+.md-body :where(li):not(:first-child) { margin-top: var(--md-gap-list-item); }
+.md-body :where(li)::marker { color: var(--text-muted); }
+.md-body :where(li) > :where(ul, ol) { margin-top: var(--md-gap-list-nested); margin-bottom: 0; }
+.md-body :where(li) > :where(p) { margin: var(--md-gap-tight) 0; }
+.md-body :where(li) > :where(:first-child) { margin-top: 0; }
+.md-body :where(li) > :where(:last-child) { margin-bottom: 0; }
+.md-body :where(li) > .md-codeblock { margin: var(--md-gap-tight) 0; }
+/* 嵌套 ol（模型常把 1. 2. 3. 写进 ul 里）：marker 收进块内，避免缩进越走越深 */
+.md-body :where(ul, ol) :where(ol) { list-style-position: inside; padding-left: 0; }
+.md-body :where(ul, ol) :where(ol) :where(li) :where(p) { display: inline; }
+/* GFM 任务列表：checkbox 是裸 input，只能按类型选 */
+.md-body :where(input[type="checkbox"]) {
+  margin: 0 var(--md-gap-tight) 0 0;
+  vertical-align: middle;
+  accent-color: var(--text-muted);
+}
+
+/* --- 引用 ---------------------------------------------------------------- */
+.md-body :where(blockquote) {
+  margin: var(--md-gap) 0;
+  padding: 0 0 0 14px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+.md-body :where(blockquote) > :where(:first-child) { margin-top: 0; }
+.md-body :where(blockquote) > :where(:last-child) { margin-bottom: 0; }
+
+/* --- 分割线（此前没有规则，浏览器默认双线在深浅两套皮肤下都很脏） -------- */
+.md-body :where(hr) {
+  height: 0.5px;
+  margin: var(--md-gap-heading) 0;
+  border: 0;
+  background: var(--rule-strong);
+}
+
+/* --- 行内代码：正文色 + 中性底 + 0.5px 描边 -------------------------------
+   此前用的是 --bad（#a34646「失败/危险」），正文里每个函数名、文件名都是红字。 */
+.md-inline-code {
+  padding: 1px 5px;
+  border: 0.5px solid var(--hairline);
+  border-radius: var(--md-radius-inline);
+  background: var(--code-bg);
+  color: var(--text);
+  font-family: var(--md-font-mono);
+  font-size: 0.875em; /* 正文里 12.25px，表格里自动缩到 11.375 */
+  line-height: var(--md-line-height-code);
+  overflow-wrap: anywhere; /* 长路径不撑破列宽 */
+}
+.md-body :where(a) > .md-inline-code { color: var(--link); }
+
+/* --- 代码块：无边框 / 12px 圆角 / surface-3 底 / banner surface-4 -------
+   圆角拆给 head（上）与 pre（下）：父级一旦 overflow:hidden，banner 的
+   position:sticky 就失效（DSH 的 CodeBlock.module.css 有同样注释）。 */
+.md-codeblock {
+  margin: var(--md-gap) 0;
+  border: 0;
+  border-radius: var(--md-radius-code);
+  background: var(--md-code-bg);
+  overflow: visible;
+}
+.md-codeblock-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: var(--md-radius-code) var(--md-radius-code) 0 0;
+  background: var(--md-code-banner-bg);
+  color: var(--text-secondary);
+  font-family: var(--md-font-mono);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+}
+.md-codeblock-head > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.md-codeblock pre {
+  margin: 0;
+  padding: var(--md-code-pad);
+  border-radius: 0 0 var(--md-radius-code) var(--md-radius-code);
+  background: var(--md-code-bg);
+  color: var(--text);
+  font-family: var(--md-font-mono);
+  font-size: var(--md-font-size-code);
+  line-height: var(--md-line-height-code);
+  /* 长行折行而不是出横向滚动条：流式追加时滚动条出现/消失会把下方内容推一下。
+     break-word 只断放不下的长 token，不像 break-all 那样把标识符从中间撕开。 */
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-x: auto;
+  tab-size: 4;
+}
+.md-codeblock pre code { font: inherit; background: none; color: inherit; padding: 0; }
+.md-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  line-height: 18px;
+  cursor: pointer;
+}
+.md-copy:hover { background: var(--surface-4); color: var(--text); }
+.md-copy:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--link-ring-strong); }
+
+/* --- 表格：只留行线（无竖线/表头底/斑马纹），外面一层横向滚动壳 ---------
+   滚动壳由 Markdown.tsx 的 table 覆盖提供（div.md-table-scroll）。 */
+.md-table-scroll {
+  margin: var(--md-gap) 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+.md-table-scroll::-webkit-scrollbar { height: 6px; }
+.md-table-scroll::-webkit-scrollbar-track { background: transparent; }
+.md-table-scroll::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+.md-table-scroll:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--link-ring-strong); }
+
+.md-body :where(table) {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: var(--md-font-size-sm);
+  line-height: var(--md-line-height-sm);
+}
+.md-body :where(th, td) {
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 0.5px solid var(--rule-faint);
+  background: none;
+  text-align: start;
+  vertical-align: top;
+  min-width: 100px;
+  max-width: min(30vw, 320px);
+}
+.md-body :where(th) {
+  border-bottom-color: var(--rule-strong);
+  color: var(--text);
+  font-weight: var(--md-weight-table-head);
+}
+.md-body :where(th):first-child,
+.md-body :where(td):first-child { padding-left: 0; }
+.md-body :where(th):last-child,
+.md-body :where(td):last-child { padding-right: 0; }
+.md-body :where(table) > :where(tbody) > :where(tr):last-child > :where(td) { border-bottom: 0; }
+
+.md-body :where(img) {
+  display: block;
+  max-width: min(420px, 100%);
+  max-height: 320px;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--md-radius-image);
+  margin: var(--md-gap) 0;
+}
+
+/* 回归护栏：.md-body 是全站共用的渲染类。法务/帮助等长文页和概览的记忆卡本来靠外层字号
+   （13px/1.8、卡片小字）排版，不能被回答区的 14/24 阶梯与 16px 段落节奏带跑（否则条款页、
+   记忆卡会莫名变大变松）。这两个容器恢复「继承外层字号」，段距也回到原来的 0.5em。 */
+.legal-body .md-body,
+.memory-body .md-body { font-size: inherit; line-height: inherit; }
+.legal-body .md-body :where(p, ul, ol, blockquote, .md-codeblock, .md-table-scroll),
+.memory-body .md-body :where(p, ul, ol, blockquote, .md-codeblock, .md-table-scroll) { margin: 0.5em 0; }
+
+/* 纸面上：sticky banner 会盖住正文，横向滚动壳等于裁掉右侧 */
+@media print {
+  .md-codeblock-head { position: static; }
+  .md-table-scroll { overflow: visible; }
+  .md-body :where(table) { width: auto; }
+  .md-body :where(a) { color: var(--text); text-decoration: underline; }
+}
+
+/* --- Attachments (uploads, Agent output, composer previews) ---------------
+   Images and files share one chip; an image only swaps the type icon for a
+   thumbnail. This is the only place the two are treated differently. */
+.message-attachments,
+.composer-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.message-attachments { margin-bottom: 8px; }
+.message-attachments { flex-direction: column; align-items: flex-start; }
+.composer-attachments { padding: 6px 2px 0; }
+
+/* 消息里的图片：铺开看内容，不再缩成 34px 方块（点一下才是看原图的大图灯箱）。 */
+.message-image { margin: 0; max-width: 100%; }
+.message-image + .message-image { margin-top: 6px; }
+.message-image-open { display: block; max-width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.message-image-open img {
+  display: block;
+  width: auto;
+  max-width: min(560px, 100%);
+  max-height: min(420px, 55vh);
+  height: auto;
+  object-fit: contain;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  background: var(--surface-4);
+}
+.message-image-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(560px, 100%);
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+/* 打不开就下载：用一句话说明为什么，否则跟「点了没反应」分不出来。 */
+.attachment-hint { margin-top: 3px; font-size: var(--fs-xs); color: var(--text-muted); }
+/* 大图灯箱：盖住整个窗口，点空白或 Esc 关闭。 */
+.image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 32px;
+  background: var(--overlay);
+  backdrop-filter: blur(3px);
+  cursor: zoom-out;
+}
+.image-lightbox img {
+  max-width: 92vw;
+  max-height: 84vh;
+  object-fit: contain;
+  border-radius: 10px;
+  cursor: default;
+}
+.image-lightbox-name { color: var(--text-on-dark); font-size: var(--fs-sm); opacity: .8; }
+.image-lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.attachment-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 6px 5px 5px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.attachment-chip.out { background: var(--link-soft); border-color: var(--link-ring); }
+/* 点击区：缩略图/图标 + 文件名 + 大小。假定它是锚点，打开动作就有浏览器原生的新标签/下载语义；
+   消息里的文件换成 `<button>` 之后（打开方式由服务端决定），这两行 reset 保证外观一模一样。 */
+.attachment-chip-main {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+button.attachment-chip-main { padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; text-align: left; }
+.attachment-chip-main:hover .attachment-chip-name { text-decoration: underline; }
+.attachment-chip-thumb {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+}
+.attachment-chip-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: var(--surface-4);
+  color: var(--text-muted);
+}
+.attachment-chip-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.attachment-chip-name {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.attachment-chip-size { font-size: var(--fs-xs); color: var(--text-muted); }
+.attachment-chip-action {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+}
+.attachment-chip-action:hover { background: var(--surface-4); color: var(--text); }
+.attachment-chip-action.remove:hover { background: var(--danger); color: var(--text-on-dark); }
+
+.composer-uploading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.composer-upload-error { font-size: var(--fs-xs); color: var(--bad); }
+.composer-warning {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--warn);
+}
+
+/* Composer footer like DSH: tools on the left, send on the right. */
+.composer-actions {
+  display: flex;
+  flex: 1 0 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.attach {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.attach:hover { background: var(--surface-4); color: var(--text); }
+.attach:disabled { opacity: 0.4; cursor: default; }
+
+/* assistant bubble holding markdown should not clip code blocks */
+.message-row.assistant .message-bubble {
+  overflow-wrap: anywhere;
+}
+
+/* --- Composer permission switch (DSH-style) ------------------------------ */
+.composer-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+.permission-switch-wrap {
+  position: relative;
+}
+
+.permission-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  background: var(--surface-cool);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.permission-switch:hover:not(:disabled) { background: var(--surface-4); color: var(--text); }
+.permission-switch:disabled { opacity: 0.45; cursor: default; }
+.permission-switch.open { background: var(--link-soft); border-color: var(--link-ring-strong); color: var(--link); }
+
+/* Anchored to the left edge and opening upward, since the switch sits above the composer row. */
+.permission-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 14px 40px rgba(15, 17, 21, 0.16);
+  z-index: 20;
+}
+
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+.menu-item:hover { background: var(--surface-cool); }
+.menu-item.selected { background: var(--link-soft); color: var(--link); }
+.menu-item > svg:last-child { margin-left: auto; flex: 0 0 auto; }
+
+.menu-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.menu-item-text strong { font-size: var(--fs-sm); font-weight: 600; }
+.menu-item-text small { color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.35; }
+.menu-item.selected .menu-item-text small { color: var(--link); }
+
+/* --- Composer thinking-effort switch (input box, bottom-right) ----------- */
+.composer-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.thinking-switch-wrap {
+  position: relative;
+}
+
+.thinking-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  background: var(--surface-cool);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.thinking-switch:hover:not(:disabled) { background: var(--surface-4); color: var(--text); }
+.thinking-switch:disabled { opacity: 0.45; cursor: default; }
+.thinking-switch.open { background: var(--link-soft); border-color: var(--link-ring-strong); color: var(--link); }
+
+/* Anchored to the right edge and opening upward, since the switch sits under the send button. */
+.thinking-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 14px 40px rgba(15, 17, 21, 0.16);
+  z-index: 20;
+}
+
+/* Narrow composers already carry a permission label on the left; keep both rows from overflowing. */
+@media (max-width: 560px) {
+  .thinking-switch span { display: none; }
+  .permission-switch span { display: none; }
+}
+
+
+/* --- Workflow approval (a run parked on a `type: human` gate) --------------- */
+.approval-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--warn-soft-border);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-sm);
+}
+.approval-bar .primary { padding: 7px 12px; font-size: var(--fs-sm); }
+.approval-modal textarea { resize: vertical; min-height: 84px; }
+
+/* --- Error boundary ------------------------------------------------------- */
+/* A crashed view keeps the shell: the error is readable instead of a white page. */
+.crash-panel{margin:24px;padding:18px 20px;border:1px solid var(--bad-soft-border);border-radius:12px;background:var(--bad-soft);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.crash-panel strong{color:var(--bad);font-size: var(--fs-md)}
+.crash-panel pre{max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size: var(--fs-xs);line-height:1.6;color:var(--bad);margin:0}
+
+/* --- 预览抽屉（设计 31）-------------------------------------------------
+   列宽由 JS 写在抽屉的 inline width 上（拖动时不能让整列重渲染），这里只管形态与外观。
+   三种形态由**容器宽度**决定（不是视口）：side＝与对话并排，overlay＝盖住对话右侧，
+   sheet＝整屏（窄到再分列就没意义）。 */
+.preview-drawer {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+.preview-drawer.is-overlay,
+.preview-drawer.is-sheet {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(560px, 100%);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .18);
+}
+.preview-drawer.is-sheet,
+.preview-drawer.is-full { width: 100%; }
+.preview-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  padding: 0;
+  border: 0;
+  background: var(--overlay);
+  opacity: .18;
+  cursor: default;
+}
+
+.preview-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 9px;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+}
+.preview-resize::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: transparent;
+  transition: background .12s ease;
+}
+.preview-resize:hover::after,
+.preview-resize:focus-visible::after { background: var(--link); }
+.preview-resize:focus-visible { outline: none; }
+
+.preview-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--surface);
+}
+.preview-drawer-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  color: var(--text);
+}
+.preview-drawer-meta { flex: none; font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.preview-drawer-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.preview-drawer-actions .icon-button { width: 26px; height: 26px; }
+/* 后退/前进：与右侧动作区分开（左边一组，紧跟文件名），一格历史都没有时灰着但不消失。 */
+.preview-drawer-head .preview-nav { flex: none; width: 22px; height: 22px; margin-right: -4px; color: var(--text-muted); }
+.preview-drawer-head .preview-nav:disabled { opacity: .32; cursor: default; }
+.preview-drawer-head .preview-nav:hover:not(:disabled) { color: var(--text); }
+.preview-auto-dot {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.preview-auto-dot.is-on { background: var(--ok-bright); }
+
+.preview-note,
+.preview-stale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--warn-soft, var(--surface-3));
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+}
+.preview-stale { background: var(--surface-3); }
+.preview-stale button {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.preview-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--preview-frame-bg);
+}
+.preview-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--preview-frame-bg);
+}
+.preview-doc { flex: 1 1 auto; overflow: auto; padding: 18px 22px 32px; }
+.preview-text {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 16px 18px;
+  overflow: auto;
+  font-family: var(--md-font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  tab-size: 4;
+}
+.preview-media {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+}
+.preview-media > img,
+.preview-media > video { max-width: 100%; max-height: 100%; border-radius: var(--md-radius-image); }
+.preview-media > audio { width: 100%; }
+
+.preview-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 24px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.preview-panel strong { color: var(--text); font-size: var(--fs-md); font-weight: 550; }
+.preview-panel p { margin: 0; max-width: 44ch; }
+.preview-panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.preview-button {
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.preview-button:hover { background: var(--surface-4); }
+.preview-button.primary { border-color: transparent; background: var(--accent); color: var(--accent-fg); }
+.preview-button.primary:hover { background: var(--accent-hover); }
+
+.preview-loading {
+  flex: 1 1 auto;
+  margin: 16px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  animation: preview-pulse 1.2s ease-in-out infinite;
+}
+@keyframes preview-pulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .preview-loading { animation: none; }
+}
+
+.md-codeblock-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+
+/* 代码块头部的「预览」按钮：和复制按钮同款。 */
+.md-preview { color: var(--text-secondary); }
+.md-preview:disabled { opacity: .55; cursor: default; }
+
+/* --- 面板（设计 32）：顶栏入口 ------------------------------------------------- */
+
+.panel-menu-wrap { position: relative; }
+
+.panel-menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: var(--fs-sm);
+}
+.panel-menu-button.is-open { background: var(--surface-4); }
+.panel-menu-count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--surface-4);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* 顶栏在下、抽屉在右，所以往下展开；`maxHeight` 由 placement 算，超出就滚。 */
+.panel-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 240px;
+  max-width: 320px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 14px 40px rgba(15, 17, 21, 0.16);
+  z-index: 30;
+}
+.panel-menu-empty { padding: 12px 12px 14px; }
+.panel-menu-empty strong { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.panel-menu-empty p { margin: 4px 0 0; font-size: var(--fs-xs); line-height: 1.45; color: var(--text-muted); }
+
+/* --- 语音输入（composer 右侧麦克风，紧邻发送按钮）-------------------------- */
+/* 录音中：按钮只做"正在用"的低调提示（描边变亮），不再整块染红——红色读起来像出错。 */
+.mic.is-recording {
+  color: var(--link);
+  background: var(--link-soft);
+}
+
+/* 录音中的波形条：**悬浮在输入框正中央**，不参与 flex 布局，所以打字区高度一点不变。
+ * 居中而不是贴边：录音是一件"此刻正在占用输入框"的事，放在正中最容易被看见；
+ * `pointer-events: none` 只留给容器，按钮单独打开，所以下面压着的文字点不到、但「停止/取消」点得到。 */
+.composer-voice {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: var(--surface-cool);
+  box-shadow: 0 6px 20px rgba(15, 17, 21, 0.10);
+  pointer-events: none;
+  z-index: 3;
+}
+.composer-voice-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+.composer-voice-bar {
+  width: 3px;
+  min-height: 3px;
+  border-radius: 999px;
+  background: var(--link);
+  /* 高度由 JS 按电平给；过渡只负责让柱子之间不跳针。 */
+  transition: height 90ms linear;
+}
+.composer-voice-time {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+/* 波形条上的两个按钮要能点，所以单独把指针事件打开。 */
+.composer-voice-stop,
+.composer-voice-cancel {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-4);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+.composer-voice-stop:hover,
+.composer-voice-cancel:hover { background: var(--surface-5); color: var(--text); }
+
+/* 语音相关的提示条（转写中 / 没听清 / 没配端点）：**全部浮在输入框正中**，不占文档流。
+ * 原来转写提示和「没配端点」两条挂在输入框下方(chats.css 旧 .composer-asr)，一出现就把输入区顶高一格、
+ * 消失又落回去——布局弹一下。现在一律 overlay：零尺寸变化，不顶动任何东西。
+ * `pointer-events: none`：只显示不回点，下面正在打的字照样看得见、点得动。
+ * 入场/退场靠 `composer-note-out`：JS 到时卸载节点（NOTICE_MS / TRANSCRIBING_MS）。 */
+.composer-note {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+  z-index: 4;
+  animation: composer-note-in 120ms ease-out, composer-note-out 240ms ease-in 1760ms forwards;
+}
+/* 需要点的那一条（没配端点时的「去配置」与 ×）单独打开指针事件。 */
+.composer-note.is-action {
+  pointer-events: auto;
+  animation: composer-note-in 120ms ease-out;
+}
+@keyframes composer-note-in {
+  from { opacity: 0; transform: translate(-50%, -42%) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes composer-note-out {
+  to { opacity: 0; transform: translate(-50%, -58%) scale(0.98); }
+}
+/* 盖在正中时不再是「贴边的小字」：给足底色与内边距，压住下面那行文字也看得清。 */
+.composer-note .composer-asr-pill {
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  box-shadow: 0 6px 20px rgba(15, 17, 21, 0.10);
+}
+/* 失败/没听清：红底红字，2 秒自收。 */
+.composer-note .composer-asr-pill.is-error {
+  border: 1px solid var(--bad-soft-border);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+/* 转写中不再单独弹文字提示：麦克风按钮本身已经转圈（Loader2），再来一行「正在转成文字…」
+ * 既重复又挡字。 */
+
+.composer-asr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+}
+.composer-asr-pill.is-error {
+  background: var(--danger-soft, rgba(214, 69, 69, 0.12));
+  color: var(--danger, #d64545);
+}
+/* 未配置：不是错误，是缺一步设置——用中性底 + 一条可点的链接。 */
+.composer-asr-pill.is-hint {
+  background: var(--link-soft);
+  color: var(--text-secondary);
+}
+.composer-asr-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--link);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.composer-asr-cancel {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: 0.7;
+}
+.composer-asr-cancel:hover { opacity: 1; }

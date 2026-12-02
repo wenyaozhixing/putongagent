@@ -1,0 +1,32 @@
+# 全仓默认 LF（见 docs/详细设计/16-多平台架构与发布方案.md §20.5④ / C1）。
+#
+# Git for Windows 默认 `core.autocrlf=true`：检出时会把文本文件改成 CRLF，于是
+#   ① `git archive` 导出的 Agent 资产（agent.md / SKILL.md / workflow.yaml）与 Linux 上的不是同一份内容；
+#   ② 平台用来判断"依赖过期"的 package.json + lock 的 sha256 被 git 改写 → 每次启动都误报「依赖过期」。
+# 显式 `eol=lf` 让 Windows 检出的也是 LF，资产内容与依赖指纹跨平台一致。
+* text=auto eol=lf
+
+# 二进制：一律不做换行 / 编码转换，否则文件会被写坏。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.bmp binary
+*.icns binary
+*.wasm binary
+*.node binary
+*.gz binary
+*.zip binary
+*.tar binary
+*.7z binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary

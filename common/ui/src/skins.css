@@ -1,0 +1,359 @@
+/*
+ * 皮肤（Skins）—— 只覆盖设计令牌，不碰任何布局规则。
+ *
+ * `:root`（默认皮肤「暖灰 warm」）定义在 tokens.css；其余每套只写**与默认不同的**令牌，
+ * 其余自动继承。所以加一套皮肤的成本 = 复制这几十行里真正需要变的部分。
+ * 目前共八套：warm（默认）/ dark / indigo / coral / violet / teal / magenta / midnight。
+ *
+ * 运行时由 `document.documentElement.dataset.skin` 决定（见 common/ui/src/skin.ts）：
+ * 服务端 `runtime/appearance.json` 是真相，localStorage 只是首帧缓存。
+ */
+
+/* --- 暗夜（dark）：深底浅字，强调色改用蓝 ------------------------------- */
+:root[data-skin="dark"] {
+  color-scheme: dark;
+
+  --text: #e9eaee;
+  --text-secondary: #b6bac4;
+  --text-muted: #949aa6;
+  --text-on-dark: #ffffff;
+
+  --accent: #6b9bff;
+  --accent-fg: #0b1020;
+  --accent-hover: #86adff;
+  /* 主 CTA（`.primary`）用的是 --brand：不在这里覆盖就会一直是默认皮肤的品牌橙，
+     和其余令牌不搭。暗夜没有自己的品牌色，取本皮肤已有的强调蓝，不引入新色。 */
+  --brand: #6b9bff;
+  --brand-fg: #0b1020;
+  --brand-hover: #86adff;
+
+  --bg: #14161b;
+  --surface: #1c1f26;
+  --surface-2: #20242b;
+  --surface-3: #262a33;
+  --surface-4: #2b303a;
+  --surface-5: #333845;
+  --surface-hover: #23272f;
+  --surface-cool: #232830;
+
+  --border: #333845;
+  --border-soft: #2a2e38;
+  --border-input: #3a4150;
+  --border-strong: #454b59;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+
+  --ok: #6cc48c;
+  --warn: #e5cd7c;
+  --bad: #e88f86;
+  --link: #86a9f5;
+
+  --ok-bright: #56b177;
+  --warn-bright: #ddc257;
+  --bad-bright: #e5534b;
+  --link-bright: #6b9bff;
+  --danger: #e5534b;
+  --danger-strong: #cf4038;
+
+  --ok-soft: #17281f;
+  --warn-soft: #2c2717;
+  --warn-soft-border: #4a3f22;
+  --bad-soft: #2a1c1c;
+  --bad-soft-border: #4d2c2c;
+  --danger-soft: #37201f;
+  --danger-soft-hover: #452827;
+  --link-soft: #1b2740;
+  --notice-soft: #1e232b;
+  --notice-border: #333b47;
+
+  --chip-bg: #282d37;
+  --chip-border: #3a4150;
+
+  --code-bg: #2a2f3a;
+  --codeblock-bg: #171a20;
+  --codeblock-border: #333845;
+
+  --bubble-user: #1f2c47;
+
+  --scroll-thumb: #3d4453;
+  --dot-off: #565c69;
+
+  --overlay: rgba(0, 0, 0, 0.62);
+  --ring: rgba(255, 255, 255, 0.1);
+  --link-ring: rgba(107, 155, 255, 0.2);
+  --link-ring-strong: rgba(107, 155, 255, 0.45);
+  --ok-ring: rgba(86, 177, 119, 0.22);
+  --ok-ring-soft: rgba(86, 177, 119, 0.08);
+
+  --tile-scrim: rgba(20, 22, 27, 0.3), rgba(20, 22, 27, 0.92);
+
+  /* 数据行线在深底上必须翻成白色 alpha，否则表格/分割线等于不可见 */
+  --rule-faint: rgba(255, 255, 255, 0.12);
+  --rule-strong: rgba(255, 255, 255, 0.18);
+}
+
+/* --- 靛蓝（indigo）：仍是浅色，但偏冷 + 靛蓝强调色 ----------------------- */
+:root[data-skin="indigo"] {
+  --accent: #3f56c9;
+  --accent-fg: #ffffff;
+  --accent-hover: #364ab0;
+  /* 同暗夜：主 CTA 跟随本皮肤的靛蓝强调色，否则会残留品牌橙。 */
+  --brand: #3f56c9;
+  --brand-fg: #ffffff;
+  --brand-hover: #364ab0;
+
+  --bg: #f3f4fb;
+  --surface-2: #f8f9fd;
+  --surface-3: #eef0f8;
+  --surface-4: #e9ecf6;
+  --surface-5: #e3e7f3;
+  --surface-hover: #fbfcff;
+  --surface-cool: #f6f7fc;
+
+  --text: #1a1d29;
+  --text-secondary: #545a6e;
+  --text-muted: #5f667c;
+
+  --border: #dfe3f0;
+  --border-soft: #eceff7;
+  --border-input: #d8dceb;
+  --border-strong: #c2c8dc;
+  --hairline: rgba(23, 23, 60, 0.06);
+  --hairline-strong: rgba(23, 23, 60, 0.12);
+
+  --link: #3b52c4;
+  --link-bright: #4f68e0;
+  --link-soft: #e9edfd;
+  --link-ring: rgba(79, 104, 224, 0.16);
+  --link-ring-strong: rgba(79, 104, 224, 0.35);
+
+  --chip-bg: #eceffa;
+  --chip-border: #d8ddec;
+
+  --code-bg: #e9edfa;
+  --codeblock-bg: #f8f9fd;
+  --codeblock-border: #dfe3f0;
+
+  --bubble-user: #e7ebfb;
+
+  --overlay: rgba(26, 29, 41, 0.35);
+  --ring: rgba(63, 86, 201, 0.12);
+}
+
+/* ===== 2026-10-26 产品定稿的 5 套配色（色值来自品牌色板，勿自行改色） ===== */
+
+/* coral · 图标底色 #F97316 */
+:root[data-skin="coral"] {
+  --accent: #C2410C;
+  --accent-fg: #ffffff;
+  --accent-hover: #a5370a;
+  --brand: #F97316;
+  --brand-fg: #1a1208;
+  --brand-hover: #fa8534;
+  --bg: #fbf7f4;
+  --surface-2: #fdfbf9;
+  --surface-3: #f7f1ed;
+  --surface-4: #f3ebe5;
+  --surface-5: #efe5de;
+  --surface-hover: #fefcfb;
+  --surface-cool: #f9f6f3;
+  --text: #251d18;
+  --text-secondary: #61554c;
+  --text-muted: #695e56;
+  --border: #ece1da;
+  --border-soft: #f5f0ec;
+  --border-input: #e6dbd3;
+  --border-strong: #d3c5bb;
+  --link: #C2410C;
+  --link-bright: #F97316;
+  --link-soft: #faf1eb;
+  --chip-bg: #f6efea;
+  --chip-border: #ece1da;
+  --code-bg: #f7eee9;
+  --codeblock-bg: #fdfbf9;
+  --codeblock-border: #ece1da;
+  --bubble-user: #f8eee7;
+  --ring: rgba(37, 29, 24, 0.07);
+  --link-ring: rgba(194, 65, 12, 0.16);
+  --link-ring-strong: rgba(194, 65, 12, 0.35);
+}
+
+/* violet · 图标底色 #7C6CFF */
+:root[data-skin="violet"] {
+  --accent: #5B4AE0;
+  --accent-fg: #ffffff;
+  --accent-hover: #4330dc;
+  --brand: #7C6CFF;
+  --brand-fg: #14102b;
+  --brand-hover: #978bff;
+  --bg: #f5f4fb;
+  --surface-2: #faf9fd;
+  --surface-3: #eeedf7;
+  --surface-4: #e7e5f3;
+  --surface-5: #e0deef;
+  --surface-hover: #fcfbfe;
+  --surface-cool: #f4f3f9;
+  --text: #191825;
+  --text-secondary: #4f4c61;
+  --text-muted: #585669;
+  --border: #dcdaec;
+  --border-soft: #edecf5;
+  --border-input: #d5d3e6;
+  --border-strong: #bdbbd3;
+  --link: #5B4AE0;
+  --link-bright: #7C6CFF;
+  --link-soft: #ecebfa;
+  --chip-bg: #ebeaf6;
+  --chip-border: #dcdaec;
+  --code-bg: #eae9f7;
+  --codeblock-bg: #faf9fd;
+  --codeblock-border: #dcdaec;
+  --bubble-user: #e9e7f8;
+  --ring: rgba(25, 24, 37, 0.07);
+  --link-ring: rgba(91, 74, 224, 0.16);
+  --link-ring-strong: rgba(91, 74, 224, 0.35);
+}
+
+/* teal · 图标底色 #0F766E */
+:root[data-skin="teal"] {
+  --accent: #0D6B63;
+  --accent-fg: #ffffff;
+  --accent-hover: #0a504a;
+  --brand: #0F766E;
+  --brand-fg: #ffffff;
+  --brand-hover: #0D6B63; /* 白字底：hover 必须变深；原 #129187 只有 3.87:1，不达 4.5 门禁 */
+  --bg: #f4fbfa;
+  --surface-2: #f9fdfc;
+  --surface-3: #edf7f6;
+  --surface-4: #e5f3f2;
+  --surface-5: #deefee;
+  --surface-hover: #fbfefd;
+  --surface-cool: #f3f9f9;
+  --text: #182524;
+  --text-secondary: #4c615f;
+  --text-muted: #566968;
+  --border: #daeceb;
+  --border-soft: #ecf5f5;
+  --border-input: #d3e6e5;
+  --border-strong: #bbd3d1;
+  --link: #0D6B63;
+  --link-bright: #0F766E;
+  --link-soft: #ebfaf9;
+  --chip-bg: #eaf6f5;
+  --chip-border: #daeceb;
+  --code-bg: #e9f7f6;
+  --codeblock-bg: #f9fdfc;
+  --codeblock-border: #daeceb;
+  --bubble-user: #e7f8f7;
+  --ring: rgba(24, 37, 36, 0.07);
+  --link-ring: rgba(13, 107, 99, 0.16);
+  --link-ring-strong: rgba(13, 107, 99, 0.35);
+}
+
+/* magenta · 图标底色 #C22A7D */
+:root[data-skin="magenta"] {
+  --accent: #A81E6B;
+  --accent-fg: #ffffff;
+  --accent-hover: #8e195a;
+  --brand: #C22A7D;
+  --brand-fg: #ffffff;
+  --brand-hover: #A81E6B; /* 白字底：hover 必须变深；原 #d4378d 只有 4.44:1，不达 4.5 门禁 */
+  --bg: #fbf4f8;
+  --surface-2: #fdf9fb;
+  --surface-3: #f7edf3;
+  --surface-4: #f3e5ed;
+  --surface-5: #efdee7;
+  --surface-hover: #fefbfd;
+  --surface-cool: #f9f3f7;
+  --text: #25181f;
+  --text-secondary: #614c58;
+  --text-muted: #695661;
+  --border: #ecdae4;
+  --border-soft: #f5ecf1;
+  --border-input: #e6d3dd;
+  --border-strong: #d3bbc8;
+  --link: #A81E6B;
+  --link-bright: #C22A7D;
+  --link-soft: #faebf3;
+  --chip-bg: #f6eaf0;
+  --chip-border: #ecdae4;
+  --code-bg: #f7e9f0;
+  --codeblock-bg: #fdf9fb;
+  --codeblock-border: #ecdae4;
+  --bubble-user: #f8e7f0;
+  --ring: rgba(37, 24, 31, 0.07);
+  --link-ring: rgba(168, 30, 107, 0.16);
+  --link-ring-strong: rgba(168, 30, 107, 0.35);
+}
+
+/* midnight · 图标底色 #1E1B4B（暗色皮肤） */
+:root[data-skin="midnight"] {
+  color-scheme: dark;
+  --text: #e8e7f4;
+  --text-secondary: #b3b1c9;
+  --text-muted: #9c9ab5;
+  --text-on-dark: #ffffff;
+  --accent: #8b7dff;
+  --accent-fg: #12101c;
+  --accent-hover: #a396ff;
+  --brand: #7C6CFF;
+  --brand-fg: #12101c;
+  --brand-hover: #8b7dff;
+  --bg: #0f0e1b;
+  --surface: #151424;
+  --surface-2: #18172b;
+  --surface-3: #1f1d34;
+  --surface-4: #25233e;
+  --surface-5: #2b2a47;
+  --surface-hover: #1b1a2e;
+  --surface-cool: #19182a;
+  --border: #2e2c49;
+  --border-soft: #242239;
+  --border-input: #343253;
+  --border-strong: #424064;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --link: #9d92ff;
+  --link-bright: #8b7dff;
+  --link-soft: #201e3e;
+  --chip-bg: #211f37;
+  --chip-border: #2e2c49;
+  --code-bg: #1f1d34;
+  --codeblock-bg: #18172b;
+  --codeblock-border: #2c2a46;
+  --bubble-user: #232145;
+  --scroll-thumb: #3f3d5c;
+  --dot-off: #5d5b7b;
+  --overlay: rgba(8, 6, 20, 0.6);
+  --ring: rgba(139, 125, 255, 0.14);
+  --tile-scrim: rgba(255, 255, 255, 0.02), rgba(10, 8, 24, 0.92);
+
+  --rule-faint: rgba(255, 255, 255, 0.12);
+  --rule-strong: rgba(255, 255, 255, 0.18);
+
+  /* 语义色：暗底上浅色版，浅色皮肤那套深色值在暗底只有 3.2~3.3:1。 */
+  --ok: #6cc48c;
+  --warn: #e5cd7c;
+  --bad: #e88f86;
+  --ok-bright: #56b177;
+  --warn-bright: #ddc257;
+  --bad-bright: #e5534b;
+  --danger: #e5534b;
+  --danger-strong: #cf4038;
+
+  /* 语义软底与描边：浅色皮肤那套浅底会在暗色界面上变成亮色色块。 */
+  --ok-soft: #16261f;
+  --warn-soft: #2a2517;
+  --warn-soft-border: #473c22;
+  --bad-soft: #291b1d;
+  --bad-soft-border: #4a2b2f;
+  --danger-soft: #35201f;
+  --danger-soft-hover: #432827;
+  --notice-soft: #1c1b2f;
+  --notice-border: #312f4a;
+
+  --link-ring: rgba(157, 146, 255, 0.2);
+  --link-ring-strong: rgba(157, 146, 255, 0.45);
+  --ok-ring: rgba(86, 177, 119, 0.22);
+  --ok-ring-soft: rgba(86, 177, 119, 0.08);
+}

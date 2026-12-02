@@ -1,0 +1,699 @@
+/* --- 「全部」页顶栏：左边品牌，右边两枚动作（导入 / 创建智能体）。
+   导航不在这里：「在看哪一页」（全部 / 各个智能体 / 设置）全在 tab 栏里，见 components/tabbar.css。
+   以前顶栏里还挤着「智能体」导航与「设置」「换肤」，四枚控件长得一样却分属两件事
+   （页面导航 vs 对智能体做什么），搬走后顶栏只剩动作。 */
+.topbar-left,
+.topbar-actions {
+  display: flex;
+  align-items: center;
+}
+
+.topbar-left { gap: 14px; }
+.topbar-actions { gap: 10px; }
+
+/* 顶栏上每一枚控件共用一套尺寸：38 高 / 圆角 10 / 13px 600。
+   「导入 / 创建」不写 font-size 时会继承 body 的 16px，配上更大的 padding 撑到 43px 高，
+   横向对不齐、纵向也不成排。 */
+.topbar-actions :is(.secondary, .primary) {
+  height: 38px;
+  border-radius: 10px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1;
+  gap: 7px;
+}
+
+.topbar-actions .secondary { padding: 0 13px; }
+.topbar-actions .primary { padding: 0 15px; }
+
+/* --- Global model providers --------------------------------------------- */
+.provider-modal {
+  width: min(720px, 100%);
+}
+
+.provider-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow: auto;
+}
+
+.provider-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-hover);
+}
+
+.provider-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--surface-4);
+  color: var(--text-secondary);
+}
+
+.provider-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.provider-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+/* 「官网」：名字旁的一个小链接（带外链图标）。刻意比 pill 轻一档：它是可选的出口，不该抢走「填 Key」的注意力。 */
+.provider-site {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.provider-site:hover { text-decoration: underline; }
+
+.provider-pill {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-4);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* 「已连接」是好事，但不必是彩色的霓虹灯：一个绿点色的底色就够了。 */
+.provider-pill.ok {
+  border-color: var(--hairline-strong);
+  background: var(--ok-soft, var(--surface-4));
+  color: var(--ok);
+}
+
+.provider-main strong {
+  font-size: var(--fs-md);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.provider-main > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.provider-main .provider-url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* 「已配哪几项工具」：比 pill 更轻——它只是补一句“这条连接还能干什么”，不该与「已填 Key」抢注意力。
+   它接在地址后面**同一行**（以前自己占一行，行高被撑起来），所以地址先让位：地址自己省略号收尾。
+   一项都没配时组件直接不渲染，所以这里不需要「空态」样式。 */
+.provider-main .provider-url {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.provider-url-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.provider-tools {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+/* 行内只放两个字（搜索 / 语音 / 听写），全名进 title：长名会把地址挤成省略号。 */
+.provider-tool {
+  padding: 0 5px;
+  border: 1px solid var(--hairline, var(--border));
+  border-radius: 5px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* 「添加提供商」放在列表**上面**并右对齐：排在列表下面时，提供商一多它就滑出屏幕（用户报过「按钮不见了」）。 */
+.provider-add {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+/* 两列表单比通用弹窗（460px）需要更宽一点，否则每列只剩 ~200px，长值输入框看着憋屈。 */
+/* 限高 + 表单内部滚动：字段一多（尤其三组工具端点全展开）弹窗会顶出屏幕，
+   底部「保存」跟着滚出视野就找不到出路。标题与按钮固定在上下，只有中间滚。 */
+.provider-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: calc(100vh - 48px);
+}
+
+.provider-modal .provider-form {
+  min-height: 0;
+  overflow-y: auto;
+  /* 滚动条不要贴着输入框：右侧留一点，免得一滚就看出框被切。 */
+  padding-right: 4px;
+}
+
+.provider-form {
+  display: grid;
+  /* minmax(0,1fr) 而不是 1fr：1fr 的最小值是 auto，列里那个长值的输入框会把列撑宽，
+     整个表单比容器还宽就成了「都挨着边了」。 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+/* 表单现在住弹窗里，标题用统一的 .modal-title（内边距由 .modal 给），这里不再需要分隔线和上边距。
+   字段名**写在框上面**而不是当 placeholder：填到一半时 placeholder 就没了，回头看不出哪个是哪个。 */
+.provider-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* 输入框自己也要能缩：不设 max-width 时长串值能把列宽顶出去。 */
+.provider-field input,
+.provider-field textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.provider-field > span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.provider-field > span em {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.provider-field-wide,
+.provider-advanced,
+.provider-form-foot {
+  grid-column: 1 / -1;
+}
+
+.provider-advanced summary {
+  padding: 7px 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.provider-advanced-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* --- 工具能力（搜索 / TTS / ASR）：一块、一项一行，点开才展开字段 --------------- */
+/* 这一块跟着表单的「高级」并列，占满整行。三项各自一行收起，只在点开时占高度。 */
+.provider-tools-section {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.provider-tools-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft, var(--border));
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.provider-tools-head em {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.provider-tool-block {
+  border: 1px solid var(--hairline, var(--border));
+  border-radius: 10px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+/* 已启用的一项给左侧一道极细的竖条：一眼能看出「这几项是开着的」，不用读字。 */
+.provider-tool-block.enabled {
+  border-color: var(--border-strong);
+}
+
+.provider-tool-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.provider-tool-row:hover {
+  background: var(--surface-hover);
+}
+
+/* 展开时把箭头转 90°：一个图标同时表示「能展开」和「已展开」，不另加一行字。 */
+.provider-tool-chevron {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  transition: transform .12s ease;
+}
+
+.provider-tool-block.open .provider-tool-chevron {
+  transform: rotate(90deg);
+}
+
+.provider-tool-name {
+  flex: 0 0 auto;
+  font-weight: 600;
+}
+
+/* 收起时把地址当摘要显示：改完一次以后，最常见的确认动作是「它指向哪」，不是展开看全部。 */
+.provider-tool-url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.provider-tool-state {
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid var(--hairline, var(--border));
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.provider-tool-state.on {
+  border-color: var(--hairline-strong);
+  background: var(--ok-soft, var(--surface-4));
+  color: var(--ok);
+}
+
+/* 展开后的字段区：两列（与主表单一致），地址占满一整行。 */
+.provider-tool-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  padding: 0 10px 10px;
+}
+
+.provider-tool-body[hidden] {
+  display: none;
+}
+
+/* 底部按钮**钉在弹窗底边**（表单内部滚动时它不跟着滚走）：字段再多，「保存」也始终在同一个位置。 */
+.provider-form-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0 2px;
+  background: var(--surface);
+  border-top: 1px solid var(--border-soft, var(--border));
+}
+
+.provider-form-foot .modal-actions {
+  margin-left: auto;
+}
+
+.provider-form input,
+.provider-form textarea {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  box-sizing: border-box;
+}
+
+/* 手动模型列表：id 是对齐着看的，所以用等宽字体。 */
+.provider-form textarea {
+  min-height: 64px;
+  resize: vertical;
+  font: var(--fs-sm)/1.5 ui-monospace, monospace;
+}
+
+.provider-form input:focus,
+.provider-form textarea:focus {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+/* --- Create-Agent modal: runtime picker --------------------------------- */
+.create-agent-modal {
+  width: min(520px, 100%);
+}
+
+/* 限定在弹窗内：`.runtime-picker` 这个类名同时被聊天页头部的 RuntimePicker 组件用着
+   （它的定义是 styles.css 里的 inline-flex）。不限定的话这里的 4 列网格会漏到头部去 ——
+   头部那个选择器被撑成一个 grid 容器，「运行时」与「模型」被顶到一左一右，中间空一大片。 */
+.create-agent-modal .runtime-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.runtime-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-hover);
+  color: inherit;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.runtime-option:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.runtime-option.selected {
+  border-color: var(--link-bright);
+  background: var(--link-soft);
+  box-shadow: 0 0 0 3px var(--link-ring);
+}
+
+.runtime-dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ok-bright);
+}
+
+.runtime-name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.model-note {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.create-agent-modal .modal-field select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+}
+
+.create-agent-modal .modal-field select:focus {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+@media (max-width: 720px) {
+  .provider-form { grid-template-columns: 1fr; }
+  .provider-advanced-body { grid-template-columns: 1fr; }
+  .provider-tool-body { grid-template-columns: 1fr; }
+  .provider-item { align-items: flex-start; flex-wrap: wrap; }
+  .provider-main { min-width: calc(100% - 42px); }
+  .create-agent-modal .runtime-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* --- 导入 / 导出：二选一弹窗（见 views/home.tsx 的 StateChoiceDialog）------ */
+/* 以前三枚按钮挤在一行，「仅资产（不含会话/记忆）」这种长标签和主操作抢视觉，
+   12px 的解释句也没人读。现在改成两张大卡片：图标 + 标题 + 一句话，点卡片即执行；
+   主路径（连会话与记忆一起搬）用品牌色图标块点出来，「取消」退成底部一枚低调按钮。 */
+.choice-modal { width: min(480px, 100%); }
+
+.choice-options {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.choice-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface-2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition: border-color .12s, background .12s, box-shadow .12s, transform .12s;
+}
+
+.choice-card:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -18px rgba(0, 0, 0, .6);
+}
+
+.choice-card:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--ring); }
+.choice-card:disabled { cursor: default; }
+/* 打包/导入进行中：两张卡片都不再可点，但只有被点的那张留在原色，另一张淡下去。 */
+.choice-card:disabled:not(.is-busy) { opacity: .45; }
+
+.choice-icon {
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--surface-4);
+  color: var(--text-secondary);
+}
+
+.choice-card.recommended .choice-icon { background: var(--accent); color: var(--accent-fg); }
+
+.choice-body {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.choice-body strong { font: 700 var(--fs-md) system-ui, sans-serif; color: var(--text); }
+.choice-body > span { color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.5; }
+
+/* 右侧箭头只在悬停时浮出来——平时让卡片保持安静，不跟标题抢注意力。 */
+.choice-arrow {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity .12s, transform .12s;
+}
+
+.choice-card:hover:not(:disabled) .choice-arrow { opacity: 1; transform: none; }
+
+.choice-busy {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 只有「取消」一枚按钮时，右对齐会让它孤零零挂在角上：底部改成一条细分隔线 + 居中的低调按钮。 */
+.choice-modal .modal-actions {
+  margin-top: 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--border-soft);
+  justify-content: center;
+}
+
+.choice-modal .modal-actions .secondary { padding: 7px 18px; background: transparent; }
+.choice-modal .modal-actions .secondary:hover:not(:disabled) { background: var(--surface-3); }
+
+/* --- 导出弹窗：勾选「资产 / 会话 / 附件」+ 现场体积估算（见 views/home.tsx 的 ExportPackDialog）。
+   刻意长得像 .choice-card：同一个弹窗家族，只是从「二选一」变成「多选 + 数字」。
+   右侧那列数字用 tabular-nums 对齐，几行 12.3 MB / 194 KB 叠在一起才对得齐。 */
+.pack-options {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.pack-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color .12s, background .12s;
+}
+
+.pack-option:hover { border-color: var(--border-strong); background: var(--surface); }
+
+/* 原生 checkbox 保留：键盘可达、屏幕阅读器能念，只把颜色交给主题。 */
+.pack-option input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.pack-option input[type="checkbox"]:disabled { cursor: default; }
+/* 资产那一项是不可取消的必选项：不淡、不装作能点。 */
+.pack-option.is-locked { cursor: default; }
+.pack-option.is-locked:hover { border-color: var(--border); background: var(--surface-2); }
+.pack-option.is-locked .choice-icon { background: var(--accent); color: var(--accent-fg); }
+
+.pack-size {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pack-note {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+}
+
+/* 附件把包撑大时的话：琥珀色，但只是提示，不拦人。 */
+.pack-note.is-warn { background: var(--warn-soft); border: 1px solid var(--warn-soft-border); color: var(--text); }
+
+.pack-actions {
+  margin-top: 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pack-total {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.pack-buttons { display: flex; gap: 8px; }
+.pack-buttons .primary { padding: 7px 18px; }
+
+/* --- 首页页脚：帮助 / 关于 / 法务的唯一落地处（首页没有侧栏）。
+   辅助字号 12px + --text-muted（#6b6b65 on #f6f6f3 ≈ 5.05:1，过 4.5:1 硬指标），
+   默认不加下划线、悬停才出——它是兜底入口，不该跟智能体目录抢注意力。 */
+.home-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 34px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.home-footer a { color: var(--text-muted); text-decoration: none; border-radius: 4px; }
+.home-footer a:hover { color: var(--text); text-decoration: underline; }
+.home-footer a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+/* 分隔符是装饰（aria-hidden），只给一点重量差，不引入新颜色。 */
+.home-footer-sep { color: var(--text-muted); opacity: .55; }

@@ -1,0 +1,14 @@
+{
+  "package": "Microsoft.Web.WebView2",
+  "version": "1.0.4314.35",
+  "url": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4314.35/microsoft.web.webview2.1.0.4314.35.nupkg",
+  "sha256": "90778deb1b77e36292828b4b5833c9255c27533f40e0ddd55891ae718944edc4",
+  "files": {
+    "Microsoft.Web.WebView2.Core.dll": "lib/net462/Microsoft.Web.WebView2.Core.dll",
+    "Microsoft.Web.WebView2.WinForms.dll": "lib/net462/Microsoft.Web.WebView2.WinForms.dll",
+    "WebView2Loader.dll": "runtimes/win-x64/native/WebView2Loader.dll"
+  },
+  "license": "BSD-3-Clause",
+  "homepage": "https://learn.microsoft.com/microsoft-edge/webview2/",
+  "note": "只要三个文件：两个托管 dll（net462，命中 Win10 自带的 .NET Framework 4.8）+ x64 的加载器。浏览器内核不打包，用系统里的 WebView2 运行时（随 Edge 分发）。缓存目录 release/windows/webview2-cache/<version>/ 由 release.sh 从 host 推给 guest；guest 上直连 nuget 会超时，所以不在 guest 下载。"
+}

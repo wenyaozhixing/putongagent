@@ -1,0 +1,45 @@
+# Proto-Agent 平台用户单元（由 `node common/scripts/install-service.mjs` 渲染，别手改）。
+#
+# 为什么要有这个单元（2026-11-01 两次事故）：
+#   平台此前是"谁拉起来就住在谁的 cgroup 里" —— 部署脚本用 systemd-run 起一个临时单元跑部署，
+#   再在里面 `&` 起平台，于是平台此后 spawn 的一切（agent CLI、构建、测试、浏览器）都记在那个
+#   临时单元的账上。单元结束、进程还在，systemd-oomd 就按死单元的账把平台整组杀掉（两次，峰值 ~10G）。
+#   有了固定单元，平台永远在自己的盒子里：oomd 记账正确，MemoryMax / ManagedOOMPreference 才有落点，
+#   `Restart=on-failure` 也才真的重启它（以前认领的不是亲生进程，永不触发）。
+[Unit]
+Description=Proto-Agent Platform (agent runtime + web API, {{HOST}}:{{PORT}})
+Documentation=file://{{DIR}}/README.md
+# 依赖图形会话：node 进程需要 DISPLAY / XAUTHORITY / WAYLAND_DISPLAY（桌面自动化、Chrome、截图等）
+After=graphical-session.target network-online.target
+Wants=network-online.target
+PartOf=graphical-session.target
+
+[Service]
+# forking：server.mjs start 起看门狗、等就绪后退出，pid 文件里是看门狗。
+Type=forking
+# %t 是用户运行目录（/run/user/<uid>）：跟 server.mjs 的 XDG_RUNTIME_DIR 落点一致，
+# 而且登出即清 —— 陈旧 pid 文件不会跨登录留着骗人。
+PIDFile=%t/proto-agent/api.pid
+WorkingDirectory={{DIR}}
+ExecStart={{NODE}} {{DIR}}/common/scripts/server.mjs start
+ExecStop={{NODE}} {{DIR}}/common/scripts/server.mjs stop
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=0 143
+KillMode=control-group
+# 首次启动可能要构建（源码检出态），给足时间；停机等 server.mjs 的 STOP_WAIT_MS(15s)+余量。
+TimeoutStartSec=180
+TimeoutStopSec=60
+Environment=HOME={{HOME}}
+Environment=XDG_RUNTIME_DIR=%t
+Environment=PATH={{PATH}}
+# 端口/绑定地址必须写进 Environment：只写在 Description 里的单元会“声明 8099、实际绑 8091”，
+# 而且两个不同端口的单元会抢同一个端口和同一个 PIDFile（2026-11-01 评审实测）。
+Environment=API_PORT={{PORT}}
+Environment=API_HOST={{HOST}}
+# 单元名要告诉运行时：它以“住在自己的盒子里”为前提判归属，写死 protoagent.service 会让
+# `--unit other` 装出来的单元每次启动都告警“你住在别人的 cgroup 里”。
+Environment=PROTO_AGENT_UNIT_NAME={{UNIT}}.service
+
+[Install]
+WantedBy=graphical-session.target

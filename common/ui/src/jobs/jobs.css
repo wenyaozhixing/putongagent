@@ -1,0 +1,157 @@
+/* 后台任务清单（见 `JobsPanel.tsx`）：收起一行、点开展开。
+ * 与「派活进展」同一套手感（`peer/peer.css`）：细行 + grid 行高过渡，不抢输入框的注意力。
+ * 位置在输入框上方，与对话同宽（`--chat-col`），不是浮层。 */
+
+.jobs-dock {
+  width: var(--chat-col);
+  margin: 0 auto 6px;
+}
+
+.jobs-strip {
+  width: 100%;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jobs-strip .job-dot { flex: 0 0 auto; color: var(--ok); }
+.jobs-strip:hover .jobs-strip-detail { color: var(--text-secondary); }
+
+.jobs-strip-count {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.jobs-strip-detail {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jobs-strip-caret { flex: 0 0 auto; font-size: var(--fs-xs); opacity: 0.6; }
+
+/* 收放动画：外壳是 grid，行高从 0fr 长到 1fr；里面那层负责裁切。 */
+.jobs-panel-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.22s ease, opacity 0.18s ease;
+}
+
+.jobs-panel-shell.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.jobs-panel-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jobs-panel-shell { transition: none; }
+}
+
+.jobs-panel {
+  margin-top: 6px;
+  max-height: 46vh;
+  overflow: auto;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font-size: var(--fs-md);
+}
+
+.jobs-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.jobs-panel-title { font-weight: 600; font-size: var(--fs-sm); color: var(--text-secondary); }
+
+.jobs-close {
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.jobs-close:hover { background: var(--hover); }
+
+.jobs-rows { display: flex; flex-direction: column; }
+
+/* 一行 = 一条任务，**不是按钮**：后台任务没有可跳转的目标。 */
+.jobs-row {
+  padding: 7px 4px;
+  border-top: 1px solid var(--border);
+}
+
+.jobs-row:first-child { border-top: 0; }
+
+.jobs-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.jobs-badge {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+}
+
+.jobs-badge-run { border-color: var(--accent); color: var(--accent); }
+.jobs-badge-run::before { content: "●"; margin-right: 4px; font-size: var(--fs-xs); animation: jobs-pulse 1.6s ease-in-out infinite; }
+.jobs-badge-idle { color: var(--text-muted); }
+/* 「子代理」：另一种东西在跑（另一个会话），用形状区分而不是只靠颜色。 */
+.jobs-badge-kind { color: var(--text-secondary); border-style: dashed; }
+
+@keyframes jobs-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jobs-badge-run::before { animation: none; }
+}
+
+.jobs-row-time {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 标题可能是模型给的一整行命令（「命令转后台：cd /tmp && …」）：允许折行，不横向撑破面板。 */
+.jobs-row-title {
+  margin-top: 2px;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+

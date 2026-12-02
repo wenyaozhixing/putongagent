@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f6f3" />
+    <!--
+      首帧不闪：在 CSS 生效之前就把上次选的皮肤贴到 <html>。
+      不能只靠 main.tsx —— 那要等 500KB 的 bundle 下载+解析完，深色皮肤会先闪一下白底。
+      键名/取值必须与 common/ui/src/skin.ts 一致（皮肤清单是写死的，加皮肤要一起改）。
+    -->
+    <script>
+      try {
+        var skin = localStorage.getItem("proto-agent-skin");
+        if (skin === "dark" || skin === "indigo" || skin === "coral" || skin === "violet" || skin === "teal" || skin === "magenta" || skin === "midnight") document.documentElement.dataset.skin = skin;
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>扑通智能体</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

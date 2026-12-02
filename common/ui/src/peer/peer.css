@@ -1,0 +1,241 @@
+/* 派活进展面板。只有 `.peer-*` 前缀，不改任何现有选择器。
+ *
+ * 位置与体量：**和输入框同宽、同一条竖线**——`.peer-dock` 用与 `.composer` 完全一样的
+ * `width: var(--chat-col)` + `margin: 0 auto`，收起行与展开块都在这个宽度里，左右边缘对齐。
+ * 展开是「输入框上方多一块」，不是盖在对话上的浮层（浮层要自己算定位、会压住正在读的字）。
+ *
+ * 动作：没有按钮。每行整体是一个通往该 agent 对话的按钮（用户要求「简化人的操作逻辑」）。
+ * 动画：`.peer-panel-shell` 常驻 DOM，`grid-template-rows: 0fr → 1fr` 双向过渡，收放都动。
+ */
+
+.peer-dock {
+  width: var(--chat-col);
+  margin: 0 auto 6px;
+}
+
+.peer-strip {
+  width: 100%;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.peer-strip:hover .peer-strip-text { color: var(--text-secondary); }
+.peer-strip.has-attention .peer-strip-text { color: var(--text-primary); font-weight: 600; }
+
+.peer-strip-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.peer-strip.has-attention .peer-strip-dot { background: var(--accent); }
+
+.peer-strip-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.peer-strip-caret { flex: 0 0 auto; font-size: var(--fs-xs); opacity: 0.6; }
+
+/* 收放动画：外壳是 grid，行高从 0fr 长到 1fr；里面那层负责裁切。 */
+.peer-panel-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.22s ease, opacity 0.18s ease;
+}
+
+.peer-panel-shell.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.peer-panel-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peer-panel-shell { transition: none; }
+}
+
+.peer-panel {
+  margin-top: 6px;
+  max-height: 46vh;
+  overflow: auto;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font-size: var(--fs-md);
+}
+
+.peer-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.peer-panel-title { font-weight: 600; }
+
+.peer-close {
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.peer-close:hover { background: var(--hover); }
+
+.peer-batch + .peer-batch { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+.peer-batch-head { margin-bottom: 2px; }
+
+.peer-batch-title { font-weight: 600; color: var(--text-secondary); font-size: var(--fs-sm); }
+
+/* 一行 = 主按钮（点进那个 agent 的对话）+ 展开后的动作按钮。 */
+.peer-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  border-radius: 6px;
+}
+.peer-task > .peer-task-main {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.peer-task:first-of-type { border-top: 0; }
+.peer-task:hover { background: var(--hover); }
+
+/* 动作按钮：只在展开时出现，形状比徽标略重，避免误当成装饰。 */
+.peer-task-actions { display: flex; gap: 4px; padding: 6px 4px 6px 0; flex-shrink: 0; }
+.peer-task-act {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2, transparent);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-xs);
+  padding: 2px 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.peer-task-act:hover:not(:disabled) { color: var(--text-primary); border-color: var(--accent); }
+.peer-task-act:disabled { opacity: .5; cursor: default; }
+
+.peer-task-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.peer-task-agent {
+  flex: 0 0 auto;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* 状态徽标：一眼认出「完成 / 运行中 / 失败」。颜色只表达语气，文案始终在。 */
+.peer-badge {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.peer-badge-run { border-color: var(--accent); color: var(--accent); }
+.peer-badge-run::before { content: "●"; margin-right: 4px; font-size: var(--fs-xs); animation: peer-pulse 1.6s ease-in-out infinite; }
+.peer-badge-ok { color: var(--text-secondary); }
+.peer-badge-ok::before { content: "✓"; margin-right: 4px; }
+.peer-badge-bad { border-color: var(--accent); color: var(--text-primary); font-weight: 600; }
+.peer-badge-bad::before { content: "!"; margin-right: 4px; }
+.peer-badge-idle { color: var(--text-muted); }
+
+@keyframes peer-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peer-badge-run::before { animation: none; }
+}
+
+.peer-task-time {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.peer-task-go {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.peer-task:hover .peer-task-go,
+.peer-task:focus-visible .peer-task-go { opacity: 1; }
+
+.peer-task-title {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.peer-task-artifact { color: var(--text-muted); }
+
+.peer-task-note {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}

@@ -1,0 +1,45 @@
+__pycache__/
+*.pyc
+*.log
+tasks/*.out
+tasks/*-*/
+# Build artifacts, dependencies and runtime data are not part of the platform repo.
+dist/
+node_modules/
+/runtime/
+# Agent workspaces: each agents/<agent>/ is its own git repository, never platform code.
+/agents/
+# The platform's own DSH home (default `<dataRoot>/dsh`); in dev with PROTO_AGENT_HOME=$PWD that
+# lands in the checkout, so it must stay out of git.
+/dsh/
+# 机器本地的排查产物（拷进来的日志/报告，含机器路径与用户名）
+winlogs/
+# CommandCode 工具的机器本地配置（本机绝对路径 + 个人偏好），不进 git
+.commandcode/
+# Runtime pidfiles / logs written by common/scripts/server.mjs and server.sh
+.run/
+# Packaged payload (common/scripts/package.mjs) and Electron build output
+release/
+# Agent-owned chat records: kept in each Agent's own sessions/ dir, never committed.
+sessions/
+# 本机开发环境与流程（含机器名/路径/IP 等私有信息），CLAUDE.md 引用它但不进 git。
+开发环境与流程.md
+
+# 随包 dsh（common/scripts/vendor-dsh.mjs 由清单 + 源安装派生，约 27MB，不进 git）
+vendor/
+
+# hub 本地运行数据（sqlite 库与上传缓存），只在开发机出现，不进 git
+**/.data/
+dist/
+node_modules/
+common/ui/node_modules/
+common/ui/dist/
+.run/
+release/
+vendor/
+agents/
+dsh/
+sessions/
+runtime/
+*.log
+__pycache__/

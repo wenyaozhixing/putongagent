@@ -1,0 +1,67 @@
+{
+  "_说明": "AI 主导检索（plan）用例：query = 人会怎么问，probes = agent 读 brief 后自己写的探针，expect = 正确文件（命中 top3 算过）。",
+  "_根因": "纯词汇检索（find）在『问句用词 ≠ 代码用词』时会漏；这组用例测的是『把翻译这一步交给模型』能收回多少。",
+  "_root": "/home/ylb/Desktop/agents/self-improve-agents",
+  "cases": [
+    {
+      "id": "job-callback",
+      "query": "后台任务跑完怎么回调会话",
+      "expect": "common/engine/job/waiter.ts",
+      "probes": ["path:engine/job", "word:后台任务 跑完 回调 会话 结束", "sym:JobWaiter", "regex:(notify|resume|callback)\\w*"]
+    },
+    {
+      "id": "fork-rename",
+      "query": "继承出来的 agent 名字在哪里改",
+      "expect": "common/engine/agent/repository.ts",
+      "probes": ["sym:retitle", "ident:retitleAgentMarkdown", "path:engine/agent", "word:名字 改名 标题 继承"]
+    },
+    {
+      "id": "upgrade-overwrite",
+      "query": "升级 agent 时哪些文件会被覆盖",
+      "expect": "common/engine/agent/upgrade.ts",
+      "probes": ["sym:isUpstreamCommit", "ident:mergeAgentMarkdown", "path:engine/agent", "word:升级 覆盖 保留 合并"]
+    },
+    {
+      "id": "criteria-load",
+      "query": "工作流判据 criteria 从哪里加载",
+      "expect": "common/engine/workflow/criteria.ts",
+      "probes": ["sym:criteria", "path:engine/workflow", "word:判据 加载 内置 覆盖"]
+    },
+    {
+      "id": "ui-session-search",
+      "query": "左侧会话搜索框在哪",
+      "expect": "common/ui/src/app.tsx",
+      "probes": ["ident:session-search", "word:会话 搜索框 左侧", "path:ui/src", "sym:sessionQuery"]
+    },
+    {
+      "id": "export-zip",
+      "query": "把 agent 打包导出一个 zip",
+      "expect": "common/engine/agent/transfer.ts",
+      "probes": ["sym:exportAgent", "path:engine/agent", "word:打包 导出 zip 压缩 导入"]
+    },
+    {
+      "id": "restart-resume",
+      "query": "重启服务后怎么续跑没跑完的会话",
+      "expect": "common/server/restart.ts",
+      "probes": ["sym:restart", "path:server", "word:重启 续跑 会话 恢复"]
+    },
+    {
+      "id": "routes-create-agent",
+      "query": "新建 agent 的 HTTP 接口在哪",
+      "expect": "common/server/routes/agents.ts",
+      "probes": ["route:agents", "path:server/routes", "word:新建 创建 agent 接口"]
+    },
+    {
+      "id": "gate-types",
+      "query": "工作流的 gate 有哪几种",
+      "expect": "common/engine/workflow/spec3.ts",
+      "probes": ["ident:JUDGES", "path:engine/workflow", "word:gate 判定 类型 白名单"]
+    },
+    {
+      "id": "model-catalog",
+      "query": "模型列表和上下文窗口从哪来",
+      "expect": "common/engine/runtime/model-catalog.ts",
+      "probes": ["sym:model", "path:engine/runtime", "word:模型 上下文 窗口 列表"]
+    }
+  ]
+}

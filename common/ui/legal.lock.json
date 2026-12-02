@@ -1,0 +1,34 @@
+{
+  "terms": {
+    "version": "2026-10-21",
+    "sha256": "1283efc705665474",
+    "en": {
+      "version": "2026-10-21",
+      "sha256": "f61ebab3359f55bc"
+    }
+  },
+  "privacy": {
+    "version": "2026-10-10",
+    "sha256": "8a71a7c6ed792b89",
+    "en": {
+      "version": "2026-10-10",
+      "sha256": "547934058e733590"
+    }
+  },
+  "third-party": {
+    "version": "2026-10-24",
+    "sha256": "b764796abb0da60a",
+    "en": {
+      "version": "2026-10-24",
+      "sha256": "50eb55cb645123fa"
+    }
+  },
+  "export": {
+    "version": "2026-10-10",
+    "sha256": "f4c56d0e2889cac8",
+    "en": {
+      "version": "2026-10-10",
+      "sha256": "a6af5eae5d5a2e19"
+    }
+  }
+}

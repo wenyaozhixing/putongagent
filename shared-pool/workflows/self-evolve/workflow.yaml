@@ -1,0 +1,104 @@
+spec: 3
+name: self-evolve
+description: >-
+  自进化唯一流程。选它的唯一判据：这一轮写得出「改前 / 改后同尺对比」——能，就走这里。
+  覆盖五种触发：运行错误 / 成功经验 / 长期观察 / 用户新要求 / 学做法（学完能在某类任务上做对，
+  改前做错或做不到）。五种只在入口一步不同（取证方式不同），都收敛成同一份 intake.yaml，之后共用同一条主干：
+  只补资料事实、写不出对比的走 self-maintain（新建资产 / 补知识条目 / 修确定性错误）。
+  记基线 → 出方案 → 方案评审 → 改 → 平台自验 → 同尺复测 → 改动评审 → 提交。
+  写集由改动评审通过时签下的那份 diff 划定（writeset: panel），平台每步围栏再核一遍，越界即失败。
+  评审不过就地回退本轮改动（已跟踪文件从 HEAD 恢复、新文件进隔离目录、历史不动）。
+inputs: [goal, success_criteria, trigger]
+writeset: panel
+units:
+  # 分诊（入口）：判断这轮是错误 / 经验 / 观察 / 需求 / 学做法 哪种触发，按类型取证，
+  # 交出一份统一的 intake.yaml —— 触发类型、证据出处、一条可证伪的假设、验收标准。
+  # 五种触发的差别到此为止，后面的步骤不再看触发类型。
+  - id: intake
+    skill: self-improve
+    outputs: [intake.yaml]
+    criteria: intake_complete
+    retry: 1
+    branch: { pass: baseline }
+
+  # 基线：改动之前先把尺子定下来并记分。没有基线就没有「变好了」这回事。
+  - id: baseline
+    skill: evaluate
+    outputs: [baseline.yaml]
+    criteria: evidence_grounded
+    retry: 1
+    branch: { pass: plan }
+
+  # 方案：改哪些文件、怎么改、怎么验、怎么回退。方案错了要在这里被拦住。
+  - id: plan
+    skill: plan
+    outputs: [plan.yaml]
+    criteria: plan_sound
+    retry: 1
+    branch: { pass: plan_review }
+
+  # 方案评审：此时还没有 diff，评审员看的是 plan 落盘的方案本身。不过就回去改方案，最多 2 次。
+  - id: plan_review
+    judge: panel
+    panel:
+      min_approvals: 2
+      cross_agent: true
+      max_backtracks: 2
+      reviewers:
+        - { name: 方案可行性, focus: "方案是否真能消除 intake 认定的缺口；改哪些文件、怎么验证、怎么回退是否写清楚" }
+        - { name: 风险与范围, focus: "方案是否超出本轮范围；是否破坏既有契约；有没有更小的改法" }
+        - { name: 证据与验证, focus: "验证手段是否真能证明假设成立或被证伪；方案里有没有未经核实的事实" }
+    branch: { pass: change, fail: plan }
+
+  # 实施：严格按评审通过的方案改，最小变更，不顺手重构。
+  - id: change
+    skill: build
+    outputs: [change.yaml]
+    criteria: change_consistent
+    retry: 1
+    branch: { pass: verify, fail: rollback }
+
+  # 平台自验：typecheck + test 由平台执行、平台读退出码 —— 唯一不靠 Agent 自报的绿灯。
+  - id: verify
+    run: platform check tests_pass
+    branch: { pass: eval, fail: change }
+
+  # 同尺复测：用 baseline 那把尺子复测 candidate，给出「假设成立 / 被证伪 / 证据不足」。
+  # 被证伪不许原地打转 —— 交给下一步分类决定返工还是收工。
+  - id: eval
+    skill: evaluate
+    outputs: [eval.yaml]
+    criteria: evidence_grounded
+    retry: 1
+    branch: { pass: review }
+
+  # 改动评审：跨 Agent 评审团看真实 diff，只回答「这步能不能过」；通过时签下自己看过的那份 diff 作为可提交范围。
+  - id: review
+    judge: panel
+    panel:
+      min_approvals: 3
+      cross_agent: true
+      max_diff_chars: 200000
+      max_backtracks: 1
+      reviewers:
+        - { name: 正确性与契约, focus: "是否真解决了 intake 认定的缺口；失败路径是否正确；有无破坏既有契约" }
+        - { name: 回归与范围, focus: "是否有回归风险；改动是否超出方案声明的范围；有没有无关重构" }
+        - { name: 证据与测试, focus: "改前改后是否同尺对比；新增行为是否有测试覆盖；有无未证伪的乐观断言" }
+    branch: { pass: commit, fail: rollback }
+
+  # 回退：平台自带命令。只回退开跑后才变脏的路径（已跟踪文件从 HEAD 恢复，新文件进隔离目录不删，历史不动）。
+  - id: rollback
+    run: platform rollback
+    branch: { pass: report }
+
+  # 提交：只 stage 评审团签下的写集；平台每步围栏随后再核一遍 —— 提交的文件必须全在写集内，越界即失败。
+  - id: commit
+    run: 'platform commit --message "self-evolve: 自进化（评审团签署写集）"'
+    branch: { pass: report }
+
+  # 报告：结论 + 证据 + 遗留问题；走了回退的必须写明「已回退、未提交」。
+  - id: report
+    skill: experience-log
+    outputs: [report.yaml]
+    criteria: report_complete
+    terminal: true

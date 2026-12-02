@@ -1,0 +1,89 @@
+spec: 3
+name: self-maintain
+description: >-
+  维护能力唯一流程。选它的唯一判据：这一轮写不出「改前 / 改后同尺对比」——写不出，就走这里。
+  覆盖三种来活方式：建新资产（create）/ 补资料事实（learn）/ 修确定性缺陷（repair）。
+  能写出对比的（学做法、提升成功率、反复失败的修复、用户新要求）走 self-evolve。
+  三种只在入口一步不同——取证方式不同（新建=目标与影响面，补资料=外部来源与差别，修复=改前必现），
+  都收敛成同一份 intake.yaml，之后共用同一条主干：
+  出方案 → 方案评审 → 改 → 平台自验 → 改动评审 → 提交 → 报告。
+  写集由改动评审通过时签下的那份 diff 划定（writeset: panel），平台每步围栏再核一遍，越界即失败。
+  评审不过就地回退本轮改动（已跟踪文件从 HEAD 恢复、新文件进隔离目录、历史不动）。
+inputs: [goal, success_criteria, kind]
+writeset: panel
+units:
+  # 分诊（入口）：这轮是建新能力 / 学新东西 / 修缺陷，按类型取证，
+  # 交出一份统一的 intake.yaml —— 类型、证据出处、可证伪的断言、验收标准、基线。
+  # 三种的差别到此为止，后面的步骤不再看类型。
+  - id: intake
+    skill: diagnose
+    outputs: [intake.yaml]
+    criteria: maintain_intake
+    retry: 1
+    branch: { pass: plan }
+
+  # 方案：改哪些文件、怎么改、怎么验、怎么回退。方案错了要在这里被拦住。
+  - id: plan
+    skill: plan
+    outputs: [plan.yaml]
+    criteria: plan_sound
+    retry: 1
+    branch: { pass: plan_review }
+
+  # 方案评审：此时还没有 diff，评审员看的是 plan 落盘的方案本身。不过就回去改方案，最多 2 次。
+  - id: plan_review
+    judge: panel
+    panel:
+      min_approvals: 2
+      cross_agent: true
+      max_backtracks: 2
+      reviewers:
+        - { name: 方案可行性, focus: "方案是否真能解决 intake 认定的缺口；改哪些文件、怎么验证、怎么回退是否写清楚" }
+        - { name: 风险与范围, focus: "方案是否超出本轮范围；是否破坏既有契约；如果是新建或学习，是否与已有资产重复" }
+        - { name: 证据与验证, focus: "验证手段是否真能证明假设成立或被证伪；方案里有没有未经核实的事实" }
+    branch: { pass: change, fail: plan }
+
+  # 实施：严格按评审通过的方案改，最小变更，不顺手重构。
+  - id: change
+    skill: build
+    outputs: [change.yaml]
+    criteria: change_consistent
+    retry: 1
+    branch: { pass: verify, fail: rollback }
+
+  # 平台自验：由平台执行、平台读退出码 —— 唯一不靠 Agent 自报的绿灯。
+  # 有 package.json 就真跑 typecheck + test；Agent 资产工作区退化成资产校验。
+  - id: verify
+    run: platform check tests_pass
+    branch: { pass: review, fail: change }
+
+  # 改动评审：跨 Agent 评审团看真实 diff，只回答「这步能不能过」；通过时签下自己看过的那份 diff 作为可提交范围。
+  - id: review
+    judge: panel
+    panel:
+      min_approvals: 2
+      cross_agent: true
+      max_diff_chars: 200000
+      max_backtracks: 1
+      reviewers:
+        - { name: 正确性与契约, focus: "是否真解决了 intake 认定的缺口；失败路径是否正确；有无破坏既有契约" }
+        - { name: 回归与范围, focus: "是否有回归风险；改动是否超出方案声明的范围；有没有无关重构" }
+        - { name: 证据与测试, focus: "改前改后证据是否同尺对比；新增行为是否有验证覆盖；有无未证伪的乐观断言" }
+    branch: { pass: commit, fail: rollback }
+
+  # 回退：平台自带命令。只回退开跑后才变脏的路径（已跟踪文件从 HEAD 恢复，新文件进隔离目录不删，历史不动）。
+  - id: rollback
+    run: platform rollback
+    branch: { pass: report }
+
+  # 提交：只 stage 评审团签下的写集；平台每步围栏随后再核一遍 —— 提交的文件必须全在写集内，越界即失败。
+  - id: commit
+    run: 'platform commit --message "self-maintain: 维护本 Agent 能力（评审团签署写集）"'
+    branch: { pass: report }
+
+  # 报告：结论 + 证据 + 沉淀，走了回退的必须写明「已回退、未提交」。
+  - id: report
+    skill: experience-log
+    outputs: [report.yaml]
+    criteria: report_complete
+    terminal: true

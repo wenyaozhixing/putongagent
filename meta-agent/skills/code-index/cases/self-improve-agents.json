@@ -1,0 +1,118 @@
+{
+  "_说明": "code-index 验收用例 v1（项目：self-improve-agents 平台源码）。query = 用户会怎么说，expect = 正确文件路径片段（命中 top3 即算过）。",
+  "_基线": "2026-11-03 实测：无索引时同类问句平均 10–16 次工具调用才命中；目标 ≤3 次（1 次 search + 1~2 次 read 命中行）。",
+  "cases": [
+    {
+      "id": "ui-session-search",
+      "query": "会话搜索框",
+      "expect": "common/ui/src/app.tsx"
+    },
+    {
+      "id": "ui-new-chat",
+      "query": "新建对话按钮",
+      "expect": "common/ui/src/app.tsx"
+    },
+    {
+      "id": "ui-archive",
+      "query": "归档对话",
+      "expect": "common/ui/src/app.tsx"
+    },
+    {
+      "id": "injection",
+      "query": "每轮注入给 agent 的上下文在哪拼",
+      "expect": "common/engine/session/injection.ts"
+    },
+    {
+      "id": "job-callback",
+      "query": "后台任务跑完怎么回调会话",
+      "expect": "common/engine/job/waiter.ts"
+    },
+    {
+      "id": "schedule-create",
+      "query": "定时任务在哪创建",
+      "expect": "common/engine/schedule/scheduler.ts"
+    },
+    {
+      "id": "model-key",
+      "query": "换模型连接的 key",
+      "expect": "common/engine/model-connections/store.ts"
+    },
+    {
+      "id": "restart",
+      "query": "重启平台",
+      "expect": "common/server/restart.ts"
+    },
+    {
+      "id": "workflow-gate",
+      "query": "改工作流的 gate 判定",
+      "expect": "common/engine/workflow/workflow-engine.ts"
+    },
+    {
+      "id": "agent-rename",
+      "query": "agent 改名接口在哪",
+      "expect": "common/engine/agent/repository.ts"
+    },
+    {
+      "id": "windows-build",
+      "query": "Windows 精简版怎么打包",
+      "expect": "common/desktop/lite/build.mjs"
+    },
+    {
+      "id": "qq-channel",
+      "query": "QQ 渠道收消息",
+      "expect": "common/engine/channel/"
+    },
+    {
+      "id": "http-assembly",
+      "query": "HTTP 路由在哪装配",
+      "expect": [
+        "common/server/app.ts",
+        "common/server/router.ts"
+      ]
+    },
+    {
+      "id": "peer-dispatch",
+      "query": "给别的 agent 派活",
+      "expect": "common/engine/peer/service.ts"
+    },
+    {
+      "id": "workflow-approval",
+      "query": "工作流审批在哪",
+      "expect": "common/engine/workflow/"
+    },
+    {
+      "id": "data-dir",
+      "query": "数据目录在哪",
+      "expect": "common/server/data-home.ts"
+    },
+    {
+      "id": "i18n-add",
+      "query": "多语言文案怎么加",
+      "expect": "dict.zh.ts"
+    },
+    {
+      "id": "session-export",
+      "query": "会话导出",
+      "expect": [
+        "common/ui/src/app.tsx",
+        "common/engine/session/export.ts"
+      ]
+    },
+    {
+      "id": "job-log",
+      "query": "job 日志在哪写",
+      "expect": "common/engine/job/"
+    },
+    {
+      "id": "channel-in",
+      "query": "渠道消息怎么进到会话",
+      "expect": "common/engine/channel/"
+    },
+    {
+      "id": "runtime-contract",
+      "query": "运行时契约在哪探测",
+      "expect": "common/engine/runtime/contract.ts"
+    }
+  ],
+  "_root": "/home/ylb/Desktop/agents/self-improve-agents"
+}

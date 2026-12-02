@@ -1,0 +1,5 @@
+name: meta-agent
+description: 扑通小助手：活泼热情地解答平台用法，替用户建/管 Agent、接入运行时、跑定时任务与备份迁移
+foundation:
+  source: meta-agent
+  source_revision: main

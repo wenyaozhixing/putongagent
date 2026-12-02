@@ -1,0 +1,16 @@
+{
+  "_root": "/home/ylb/Desktop/agents/self-improve-agents",
+  "_note": "留出集：写下来之后没有再调过别名/打分，用来量「冷启动」的真实命中率（不含语义地图）",
+  "cases": [
+    { "query": "附件上传到哪", "expect": "common/engine/session/attachments.ts" },
+    { "query": "飞书渠道怎么收消息", "expect": "common/engine/channel/feishu.ts" },
+    { "query": "A2A 协议接口", "expect": "common/server/routes/a2a.ts" },
+    { "query": "桌面端自动更新", "expect": "common/server/desktop-update.ts" },
+    { "query": "会话轮次记录在哪", "expect": "common/engine/session/turn-log.ts" },
+    { "query": "模型连接怎么配", "expect": "common/server/routes/model-connections.ts" },
+    { "query": "资产上传接口", "expect": "common/server/routes/assets.ts" },
+    { "query": "runtime 适配器有哪些", "expect": "common/engine/runtime/adapters/" },
+    { "query": "会话收件箱", "expect": "common/engine/session/inbox.ts" },
+    { "query": "平台设置项", "expect": "common/server/routes/settings.ts" }
+  ]
+}

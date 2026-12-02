@@ -1,0 +1,60 @@
+name: CI
+
+# 不在 GitHub 上自动跑 CI：本项目用本地 / 虚拟机验证（见 cross-vm-development skill）。
+# 配置保留在这里，需要时手动触发。
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install dependencies
+        run: bash common/scripts/install.sh
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Single-port smoke
+        run: |
+          npm run build
+          PROTO_AGENT_HOME="$RUNNER_TEMP/data" API_PORT=8099 node dist/common/server/main.js &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8099/api/health >/dev/null 2>&1 && break; sleep 0.5; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/api/runtime)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/api/nope)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: text/html' http://127.0.0.1:8099/nope)" = "200"
+
+  # 唯一的实质未知：Windows 上 npm ci 能不能装全 + 原生模块能不能 require。
+  # 它决定那个人日区间取上沿还是下沿，所以单独早验（16 §20.6）。
+  windows-native:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm --prefix common/ui ci
+      - name: Native modules must load
+        shell: bash
+        run: |
+          node -e "
+          const mods = ['node-pty','sharp','koffi','@mariozechner/clipboard','@vscode/ripgrep'];
+          let bad = 0;
+          for (const m of mods) { try { require(m); console.log('ok  ', m); } catch (e) { console.error('FAIL', m, e.message); bad++; } }
+          process.exit(bad ? 1 : 0);
+          "
+      - run: npm run build
+      - name: Start server and smoke
+        shell: bash
+        run: |
+          export PROTO_AGENT_HOME="$RUNNER_TEMP/data" API_PORT=8099
+          node dist/common/server/main.js &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8099/api/health >/dev/null 2>&1 && break; sleep 0.5; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/api/runtime)" = "200"

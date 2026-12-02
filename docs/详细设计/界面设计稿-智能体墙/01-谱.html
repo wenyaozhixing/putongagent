@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Proto-Agent · 全部智能体 — 谱</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#fff; --line:#e3e6ea; --line-2:#cdd2d9;
+    --ink:#14171c; --ink-2:#3c434e; --muted:#5d6572; --faint:#5f6979;
+    --brand:#c2410c; --live:#1f8f5c;
+    --sans:"Noto Sans CJK SC","Noto Sans","PingFang SC",system-ui,sans-serif;
+    --mono:"Noto Mono","DejaVu Sans Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);
+       -webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+  a{color:inherit;text-decoration:none}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  header.top{position:sticky;top:0;z-index:20;flex:none;height:64px;display:flex;align-items:center;
+    gap:12px;padding:0 40px;background:rgba(255,255,255,.78);
+    backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+    border-bottom:1px solid var(--line)}
+  .logo{width:26px;height:26px;border-radius:7px}
+  .wordmark{font-size:15px;font-weight:600;letter-spacing:-.005em;line-height:1.15}
+  .wordmark small{display:block;font-size:12px;font-weight:400;color:var(--faint)}
+  .spacer{flex:1}
+  .btn{font:inherit;font-size:14px;font-weight:500;height:34px;padding:0 14px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:1px solid var(--line-2);
+    background:rgba(255,255,255,.6);color:var(--ink-2);transition:.16s}
+  .btn:hover{background:#fff;border-color:#b9bfc9;color:var(--ink)}
+  .btn.primary{background:var(--brand);border-color:transparent;color:#fff;font-weight:600;
+    box-shadow:0 1px 2px rgba(194,65,12,.3),0 8px 18px -12px rgba(194,65,12,.6)}
+  .btn.primary:hover{background:#d14d0f}
+  .btn svg{width:13px;height:13px}
+
+  main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:30px 40px 40px}
+
+  /* 一级 tab：浮起胶囊 */
+  .strip{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+  .tabs{display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;
+    background:rgba(255,255,255,.7);border:1px solid var(--line);
+    box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(16,24,40,.05)}
+  .tab{font:inherit;font-size:14px;height:32px;padding:0 15px;border:0;border-radius:999px;
+    background:transparent;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .tab .n{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{background:#fff;color:var(--ink);font-weight:600;
+    box-shadow:0 1px 2px rgba(16,24,40,.1),0 5px 14px -10px rgba(16,24,40,.4)}
+  .tab[aria-selected="true"] .n{color:var(--ink-2)}
+  .tab.add{width:32px;padding:0;justify-content:center;color:var(--faint)}
+  .tab.add svg{width:14px;height:14px}
+  .strip .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .search{display:flex;align-items:center;gap:7px;height:34px;padding:0 13px;width:220px;
+    background:rgba(16,24,40,.045);border:1px solid transparent;border-radius:999px;transition:.16s}
+  .search:focus-within{background:#fff;border-color:var(--line-2)}
+  .search svg{width:14px;height:14px;color:var(--faint);flex:none}
+  .search input{font:inherit;font-size:14px;border:0;outline:0;background:none;width:100%;color:var(--ink)}
+  .search input::placeholder{color:var(--faint)}
+  .sort{font:inherit;font-size:14px;height:34px;padding:0 12px;border-radius:999px;border:1px solid transparent;
+    background:rgba(16,24,40,.045);color:var(--ink-2);display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  .sort svg{width:11px;height:11px;color:var(--faint)}
+
+  /* 二级：族筛选 */
+  .fams{display:flex;align-items:center;gap:7px;margin-bottom:22px}
+  .fam{font:inherit;font-size:14px;height:30px;padding:0 12px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.55);color:var(--muted);
+    display:inline-flex;align-items:center;gap:7px;transition:.14s}
+  .fam:hover{background:#fff;border-color:var(--line-2);color:var(--ink-2)}
+  .fam i{width:6px;height:6px;border-radius:2px;background:currentColor;opacity:.9}
+  .fam .n{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .fam[aria-pressed="true"]{background:#1a1e25;border-color:#1a1e25;color:#fff}
+  .fam[aria-pressed="true"] i{opacity:1;background:currentColor}
+  .fam[aria-pressed="true"] .n{color:rgba(255,255,255,.66)}
+
+  /* 卡片 */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:196px;gap:15px}
+  .card{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:16px 16px 13px;min-height:0;display:flex;flex-direction:column;
+    box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 24px -22px rgba(16,24,40,.5);
+    transition:transform .2s cubic-bezier(.2,.7,.3,1),box-shadow .2s,border-color .2s}
+  .card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--ink) 22%,var(--line));
+    box-shadow:0 2px 5px rgba(16,24,40,.06),0 20px 36px -24px rgba(16,24,40,.55)}
+  .glow{position:absolute;inset:-40% 40% 55% -30%;pointer-events:none;
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 9%,transparent),transparent 70%)}
+  .head{position:relative;display:flex;align-items:center;gap:10px}
+  .ico{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;
+    color:var(--ink);background:var(--tint);border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);
+    transition:background .18s,color .18s,border-color .18s,transform .18s}
+  .card:hover .ico{background:var(--ink);color:#fff;border-color:var(--ink);transform:scale(1.04)}
+  .name{margin:0;font-size:15px;font-weight:600;letter-spacing:-.012em;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .more{margin-left:auto;width:24px;height:24px;border:0;border-radius:7px;background:none;
+    color:var(--faint);cursor:pointer;display:grid;place-items:center;opacity:0;transition:.15s}
+  .card:hover .more{opacity:1}
+  .more:hover{background:rgba(16,24,40,.06);color:var(--ink)}
+  .more svg{width:14px;height:14px}
+  .desc{position:relative;margin:11px 0 0;font-size:14px;line-height:1.66;min-height:70px;color:var(--muted);
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .foot{position:relative;margin-top:auto;padding-top:12px;display:flex;align-items:center;gap:7px;
+    font-size:12px;color:var(--faint)}
+  .tag{font-size:12px;line-height:1;padding:4px 7px;border-radius:5px;font-weight:500;
+    color:var(--ink);background:var(--tint)}
+  .sp{flex:1}
+  .sess b{font-family:var(--mono);font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .dot-sep{width:2px;height:2px;border-radius:50%;background:var(--line-2)}
+  .live{display:inline-flex;align-items:center;gap:4px;color:#17734a;font-weight:500}
+  .live i{width:5px;height:5px;border-radius:50%;background:var(--live);
+    box-shadow:0 0 0 3px rgba(31,143,92,.13)}
+
+  .card.new{align-items:center;justify-content:center;gap:8px;border-style:dashed;border-color:#cdd2d9;
+    background:transparent;color:var(--faint);font-size:14px;box-shadow:none}
+  .card.new:hover{background:rgba(255,255,255,.7);border-color:#b4bac3;color:var(--ink-2);transform:none;
+    box-shadow:none}
+  .card.new .plus{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+    border:1px solid #cdd2d9;background:#fff;color:var(--muted)}
+  .card.new .plus svg{width:14px;height:14px}
+
+  footer{flex:none;max-width:1240px;width:100%;margin:0 auto;padding:0 40px 24px;display:flex;
+    gap:14px;font-size:12px;color:var(--faint)}
+  footer .sp{flex:1}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="data:image/png;base64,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" alt="Proto-Agent">
+  <div class="wordmark">Proto-Agent<small>本地自进化 v0.1.94</small></div>
+  <span class="spacer"></span>
+  <button class="btn">导入智能体</button>
+  <button class="btn primary"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3.4v9.2M3.4 8h9.2"/></svg>创建智能体</button>
+</header>
+
+<main>
+  <div class="strip">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true">全部<span class="n">11</span></button>
+      <button class="tab" role="tab" aria-selected="false">文字<span class="n">1</span></button>
+      <button class="tab" role="tab" aria-selected="false">创作<span class="n">2</span></button>
+      <button class="tab add" title="新建分组"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3.4v9.2M3.4 8h9.2"/></svg></button>
+    </div>
+    <div class="right">
+      <label class="search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4 13.4 13.4" stroke-linecap="round"/></svg>
+        <input placeholder="搜索智能体">
+      </label>
+      <button class="sort">最近<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.6 6 7.6l3-3" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+
+  <div class="fams"><button class="fam" aria-pressed="true">全部<span class="n">11</span></button><button class="fam" aria-pressed="false"><i style="background:#38445a"></i>系统<span class="n">1</span></button><button class="fam" aria-pressed="false"><i style="background:#a4460d"></i>内容<span class="n">3</span></button><button class="fam" aria-pressed="false"><i style="background:#2b6544"></i>工程<span class="n">2</span></button><button class="fam" aria-pressed="false"><i style="background:#7a2f4e"></i>人文<span class="n">2</span></button><button class="fam" aria-pressed="false"><i style="background:#1f4a7a"></i>研究<span class="n">3</span></button></div>
+
+  <div class="grid">
+    <article class="card" style="--ink:#a4460d;--tint:#fbeee3">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.2 8.8h17.6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.2" cy="6.6" r=".85" fill="currentColor" stroke="none"/><rect x="6.8" y="11.6" width="6" height="4.8" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3 class="name">设计</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">用 HTML 做高保真设计的设计师 Agent：原型、幻灯片、动画、信息图与专家评审（花叔 Design 方法）。</p>
+      <div class="foot">
+        <span class="tag">内容</span>
+        <span class="sp"></span>
+        <span class="sess"><b>3</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="when">刚刚</span>
+      </div>
+    </article>
+    <article class="card" style="--ink:#2b6544;--tint:#e8f2ec">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="2.8" y="4.2" width="18.4" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.6 10.4 9.2 13l-2.6 2.6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.2 15.6h4.6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3 class="name">系统运维</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">Linux 和虚拟机系统运维。</p>
+      <div class="foot">
+        <span class="tag">工程</span>
+        <span class="sp"></span>
+        <span class="sess"><b>46</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="live"><i></i>运行中</span>
+      </div>
+    </article>
+    <article class="card" style="--ink:#a4460d;--tint:#fbeee3">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 20.2v-5.6M10 20.2v-9.4M16 20.2V6.6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 10.6 8.6 7.2l3.4 2.2 6.4-5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M15.4 4.4h3.4v3.4" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg></span>
+        <h3 class="name">产品发布和运营</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">自进化多 Agent 平台产品发布和运营，发布流程，所需的资料、证照、服务器环境等等，编写运营方案等。</p>
+      <div class="foot">
+        <span class="tag">内容</span>
+        <span class="sp"></span>
+        <span class="sess"><b>21</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="when">刚刚</span>
+      </div>
+    </article>
+    <article class="card" style="--ink:#38445a;--tint:#edf0f6">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="3.4" y="12.6" width="10" height="7.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/><rect x="7" y="8.6" width="10" height="7.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/><rect x="10.6" y="4.2" width="10" height="7.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3 class="name">元智能体</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">负责创建、继承和进化智能体的通用元智能体。</p>
+      <div class="foot">
+        <span class="tag">系统</span>
+        <span class="sp"></span>
+        <span class="sess"><b>41</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="live"><i></i>运行中</span>
+      </div>
+    </article>
+    <article class="card" style="--ink:#2b6544;--tint:#e8f2ec">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M20.2 12a8.2 8.2 0 1 1-2.7-6.1" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.6 3.4v4.3h-4.3" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><rect x="9.7" y="9.7" width="4.6" height="4.6" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3 class="name">自开发agent</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">自己开发自己的自进化多 agent 平台。</p>
+      <div class="foot">
+        <span class="tag">工程</span>
+        <span class="sp"></span>
+        <span class="sess"><b>138</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="when">13 小时前</span>
+      </div>
+    </article>
+    <article class="card" style="--ink:#a4460d;--tint:#fbeee3">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="2.6" y="5.6" width="13.4" height="12.8" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 5.6v12.8M12 5.6v12.8" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" opacity=".42"/><path d="M18.4 9.7 22 7.7v8.6l-3.6-2z" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3 class="name">代码动画</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">用代码生成动画的领域 Agent：把需求变成可运行的动画代码与成片，并沉淀 GitHub 上相关开源工程。</p>
+      <div class="foot">
+        <span class="tag">内容</span>
+        <span class="sp"></span>
+        <span class="sess"><b>10</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="when">昨天</span>
+      </div>
+    </article>
+    <article class="card" style="--ink:#7a2f4e;--tint:#f8ecf0">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="10.4" r="6.6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 1.7v20.6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 15.6h9" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/></svg></span>
+        <h3 class="name">中医</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">中医领域 Agent：中医基础理论、经典医籍、名医故事、方药药理、经络针灸的讲解与查证，学习养生参考，不做临床诊断。</p>
+      <div class="foot">
+        <span class="tag">人文</span>
+        <span class="sp"></span>
+        <span class="sess"><b>2</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="when">昨天</span>
+      </div>
+    </article>
+    <article class="card" style="--ink:#7a2f4e;--tint:#f8ecf0">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="6.4" y="3.4" width="14" height="17.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 8h7.6M9.6 11.9h7.6M9.6 15.8h4.6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M3.3 6.8h1.7M3.3 12h1.7M3.3 17.2h1.7" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3 class="name">古诗词专家</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">诗词专家：中国旧体诗词——诗经、楚辞、唐诗、宋词到近现代旧体诗——的诗人、作品、时代背景、典故格律，都能讲清并给出处。</p>
+      <div class="foot">
+        <span class="tag">人文</span>
+        <span class="sp"></span>
+        <span class="sess"><b>4</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="when">昨天</span>
+      </div>
+    </article>
+    <article class="card" style="--ink:#1f4a7a;--tint:#eaf1f8">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="10.6" cy="10.6" r="6.4" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.4 15.4 21 21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"/><path d="M7.5 11.7 9.8 9.3l1.8 1.5 2-2.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" opacity=".62"/></svg></span>
+        <h3 class="name">新技术调研Agent</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">调研最新的 AI 技术、Agent 技术和项目、自进化技术发展动向。</p>
+      <div class="foot">
+        <span class="tag">研究</span>
+        <span class="sp"></span>
+        <span class="sess"><b>15</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="when">昨天</span>
+      </div>
+    </article>
+    <article class="card" style="--ink:#1f4a7a;--tint:#eaf1f8">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="3.6" y="7.4" width="16.8" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="12.6" r="1.55" fill="currentColor" stroke="none"/><circle cx="15" cy="12.6" r="1.55" fill="currentColor" stroke="none"/><path d="M12 7.4V3.6M7.6 21.4h8.8" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg></span>
+        <h3 class="name">低成本机器人</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">低成本开源机器人 Scout：在 GitHub 等平台找「几百美元能搭出来」的开源机器人（人形/轮式/四足/机械臂），核对成本、许可证与可复刻性，产出可直接动手的清单。</p>
+      <div class="foot">
+        <span class="tag">研究</span>
+        <span class="sp"></span>
+        <span class="sess"><b>1</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="when">昨天</span>
+      </div>
+    </article>
+    <article class="card" style="--ink:#1f4a7a;--tint:#eaf1f8">
+      <div class="glow"></div>
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 5.6C8.4 5.6 8.4 18.4 13.6 18.4c3.6 0 5.2-2.4 6.4-5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 18.4C8.4 18.4 8.4 5.6 13.6 5.6c3.6 0 5.2 2.4 6.4 5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" opacity=".42"/></svg></span>
+        <h3 class="name">对齐研究</h3>
+        <button class="more" aria-label="更多"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.4" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.6" cy="8" r="1.2"/></svg></button>
+      </div>
+      <p class="desc">研究 AI 模型对齐原理的领域 Agent（偏机制与工程）。</p>
+      <div class="foot">
+        <span class="tag">研究</span>
+        <span class="sp"></span>
+        <span class="sess"><b>4</b> 会话</span>
+        <span class="dot-sep"></span>
+        <span class="when">昨天</span>
+      </div>
+    </article>
+    <article class="card new"><span class="plus"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3.4v9.2M3.4 8h9.2"/></svg></span>创建智能体</article>
+  </div>
+</main>
+
+<footer>
+  <span>Proto-Agent v0.1.94</span><span class="sp"></span>
+  <a href="#">帮助</a><a href="#">关于本程序</a><a href="#">服务条款</a><a href="#">隐私政策</a>
+</footer>
+</body>
+</html>

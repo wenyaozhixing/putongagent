@@ -1,0 +1,15 @@
+# 平台自己的 cgroup 保护（drop-in：{{UNIT}}.service.d/10-oom.conf）。
+#
+# 背景：2026-11-01 systemd-oomd 两次把平台整组杀掉（当时平台住在部署脚本的临时单元里，账算在别人头上）。
+# 记账修好之后仍要防止一次"构建/测试 + 浏览器 + agent"把整机压垮：
+#
+# - ManagedOOMPreference=avoid：oomd 只在没有其他候选时才选本单元。代价要写清：内存告急时被杀的会是
+#   别的 cgroup（agent 回合的 dsh scope、Chrome、终端），而不是平台。取舍理由：平台是常驻服务，
+#   被杀会带走所有在跑的会话。
+# - MemoryMax={{MAX_MEMORY}} + OOMPolicy=continue：超限时由本 cgroup 自己 OOM 掉"那个吃内存的进程"
+#   （通常是某次构建/测试），单元本身不跟着死。
+# - 不设 MemoryHigh：软限只会静默限流，表现为"平台莫名变慢、无日志、也不重启"，比干脆杀一个子进程更难排查。
+[Service]
+ManagedOOMPreference=avoid
+MemoryMax={{MAX_MEMORY}}
+OOMPolicy=continue

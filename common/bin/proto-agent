@@ -1,0 +1,106 @@
+#!/bin/sh
+# Proto Agent launcher（Linux）。
+#
+# Linux 上没有 Electron 壳（17 §二），"壳"的职责由这个启动器补上：
+#   起核心（复用 common/scripts/server.mjs）→ 等就绪 → xdg-open 打开浏览器。
+#
+#   proto-agent                 起服务并打开浏览器
+#   proto-agent --no-browser    只起服务，打印 URL（服务器 / 端口转发场景）
+#   proto-agent stop|status|restart
+set -eu
+
+SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+# 两种落点，层数不同：打包后是 <root>/bin/proto-agent（上一级即 root），开发态在
+# <root>/common/bin/proto-agent（上两级才是 root，目录两分后如此）。所以不写死层数，
+# 从自身目录向上找含 common/scripts/server.mjs 的那一级当 root。
+ROOT=
+dir="$SELF_DIR"
+while [ "$dir" != "/" ]; do
+  if [ -f "$dir/common/scripts/server.mjs" ]; then ROOT="$dir"; break; fi
+  dir=$(dirname "$dir")
+done
+if [ -z "$ROOT" ]; then
+  echo "proto-agent: 找不到 common/scripts/server.mjs（从 $SELF_DIR 逐级向上找都没找到）" >&2
+  exit 1
+fi
+
+# 优先用捆绑的 node（原生件按它的 ABI 编译，见 17 §七）；没有才退回 PATH。
+if [ -x "$ROOT/node/node" ]; then
+  NODE="$ROOT/node/node"
+else
+  NODE=$(command -v node || true)
+fi
+if [ -z "${NODE:-}" ]; then
+  echo "proto-agent: 找不到 node（既没有捆绑的 $ROOT/node/node，PATH 上也没有）" >&2
+  exit 1
+fi
+
+SERVER="$ROOT/common/scripts/server.mjs"
+if [ ! -f "$SERVER" ]; then
+  echo "proto-agent: 安装不完整，缺少 $SERVER" >&2
+  exit 1
+fi
+
+# git 是硬依赖（Agent 仓库 / fork / 回滚）；只警告，不拦住启动。
+if ! command -v git >/dev/null 2>&1; then
+  echo "proto-agent: 警告 —— 没找到 git，创建/继承/回滚 Agent 会失败（装一个：apt install git）" >&2
+fi
+
+# 运行时集合交给平台内置的 BUILTIN_RUNTIMES（`engine/runtime/profile.ts`）：
+# pi-sdk / opencode / dsh / claude / codex。其中 pi-sdk、dsh 随包发布装上即可用；
+# 其余靠各自的 healthCheck 扫描本机装的 CLI（17 §八），装了就显示可用、没装就显示不可用。
+#
+# **这里不要再硬编码一份 provider 名单。** 曾经硬编码过一次，很快就和 BUILTIN_RUNTIMES 漂移：
+# 多带了 pi / claude-headless / dsh-headless 三个 legacy 一次性回退（与 pi-sdk / claude / dsh 重复），
+# 反而漏掉了 claude（真正的 Claude Code runtime）——界面右上角的运行时下拉就变得又多又缺。
+# 需要自定义的用户自己设 RUNTIME_PROVIDERS 即可（平台优先读它）。
+
+# 服务把实际端口写在 <数据目录>/runtime/listen.json；用 payload 自己的模块解析同一个数据目录。
+port() {
+  "$NODE" --input-type=module -e '
+    import fs from "node:fs";
+    import path from "node:path";
+    const root = process.argv[1];
+    const { resolveDataLayout } = await import(path.join(root, "dist", "common", "server", "data-home.js"));
+    try {
+      const info = JSON.parse(fs.readFileSync(path.join(resolveDataLayout(process.env, root).runtimeRoot, "listen.json"), "utf8"));
+      if (info.port) process.stdout.write(String(info.port));
+    } catch { /* 还没写出来 */ }
+  ' "$ROOT"
+}
+
+open_browser() {
+  if command -v xdg-open >/dev/null 2>&1 && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+    xdg-open "$1" >/dev/null 2>&1 || true
+  else
+    # 无头机器 / 容器：服务照常可用，只是不开窗口。
+    echo "（没打开浏览器：${DISPLAY:+}${WAYLAND_DISPLAY:+}没有图形会话或缺 xdg-open）"
+  fi
+}
+
+case "${1:-}" in
+  ""|start)
+    "$NODE" "$SERVER" start
+    P=$(port)
+    [ -n "$P" ] || { echo "proto-agent: 服务起来了，但 listen.json 里没有端口" >&2; exit 1; }
+    echo "Proto Agent: http://127.0.0.1:$P/"
+    open_browser "http://127.0.0.1:$P/"
+    ;;
+  --no-browser)
+    "$NODE" "$SERVER" start
+    P=$(port)
+    [ -n "$P" ] || { echo "proto-agent: 服务起来了，但 listen.json 里没有端口" >&2; exit 1; }
+    echo "Proto Agent: http://127.0.0.1:$P/  （未打开浏览器）"
+    ;;
+  stop|status|restart)
+    exec "$NODE" "$SERVER" "$1"
+    ;;
+  -h|--help)
+    echo "用法: proto-agent [start|stop|status|restart|--no-browser]"
+    ;;
+  *)
+    echo "用法: proto-agent [start|stop|status|restart|--no-browser]" >&2
+    exit 2
+    ;;
+esac

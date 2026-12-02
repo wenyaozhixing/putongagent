@@ -1,0 +1,95 @@
+# 随包 dsh 的**第三方**包清单（vendor-dsh.mjs 只按这张表拷外部依赖）。
+#
+# dsh 自家的 `@deepseek-ai/*` **不写在这里**：脚本会整个带上（除少数不进 headless 的大件，见
+# `DSH_FAMILY_EXCLUDE`）。原因很实际——那些包是按名字从 `dsh-base/cordis.patch.yml` 加载的，
+# 还夹着动态 import，**既不在 import 图上、strace 也看不见**；按清单手工维护必然漏，而漏了不报错，
+# 症状是「dsh 起得来、模型能回话，但工具全丢」或者干脆某个平台起不来。
+# （Windows 随包版就栽在这上面：`dsh-tool-pwsh` / `dsh-pwsh-sandbox` / `dsh-pwsh-local` 一个没带，
+# 于是 Windows 上本该顶替 bash 的那个工具整个不存在，模型只能说「我没有执行命令的工具」。）
+#
+# 这张表怎么来的：拿 strace 追一轮**真实回合**（模型回复 + 一次 bash 工具调用）里 dsh 进程实际
+# 打开过代码文件的包（不含「只读了 package.json」的——那是 plugin-inventory 扫描，不是依赖），
+# 再补上追踪看不见的：`openai` / `partial-json`（Windows 上第一次接真实连接才走到）等。
+# 原生包（`@deepseek-ai/node-addon-system*`、koffi 的平台包）由脚本按通配/同族自己补，不写死在这里。
+#
+# 少包的常见症状：`Cannot find package 'x'`（一回合就炸）、或能起来但工具少一半。只加不删，
+# 删之前请重跑一轮真实回合验证。
+
+@earendil-works/pi-ai
+@joplin/turndown-plugin-gfm
+@keyv/serialize
+@koromix/koffi-linux-x64
+@mixmark-io/domino
+@opentelemetry/api
+@opentelemetry/api-logs
+@opentelemetry/core
+@opentelemetry/otlp-exporter-base
+@opentelemetry/otlp-transformer
+@opentelemetry/resources
+@opentelemetry/sdk-logs
+@opentelemetry/sdk-metrics
+@opentelemetry/semantic-conventions
+@sec-ant/readable-stream
+@sindresorhus/is
+@sindresorhus/merge-streams
+byte-counter
+cacheable-lookup
+cacheable-request
+chokidar
+commander
+decompress-response
+diff
+eventsource-parser
+execa
+figures
+form-data-encoder
+get-stream
+got
+http-cache-semantics
+http2-wrapper
+human-signals
+ipaddr.js
+is-plain-obj
+is-stream
+is-unicode-supported
+js-yaml
+keyv
+koffi
+lowercase-keys
+mimic-response
+node-addon-native-custom-loader
+node-addon-require-builtin
+node-addon-require-builtin-linux-x64-gnu
+normalize-url
+npm-run-path
+p-cancelable
+parse-ms
+pretty-ms
+quick-lru
+readdirp
+resolve-alpn
+resolve.exports
+responselike
+semver
+signal-exit
+strip-final-newline
+turndown
+unicorn-magic
+which-command
+ws
+yaml
+yoctocolors
+zod
+
+# --- 2026-10 Windows 真机回合补漏 -------------------------------------------
+# 上面那张表是 strace 一轮「模型回话 + bash 工具」的结果，**只有真走过那条路径的包才被记下来**。
+# Windows 上随包版第一次接真实连接就撞到了两个没走到的：pi-ai 的 `openai`（openai-completions API）
+# 与 `partial-json`（工具参数的流式解析）。缺它们的表现不是「起不来」，而是**能启动、能列出模型，
+# 一回合就报 `Cannot find package 'openai'`**——所以补齐靠的是「真跑一轮带工具的对话」，不是看进程起没起。
+openai
+partial-json
+# --- 插件清单里点名、但不在 import 图上的那些 -------------------------------
+# `dsh-base/cordis.patch.yml` 会按平台换插件：Windows 上 `dsh-tool-pwsh` 顶掉 `dsh-tool-bash`，
+# `dsh-pwsh-sandbox` 顶掉 `dsh-bash-sandbox`。这些名字**不在 import 图上**，strace 一轮真实回合
+# 也看不见（Windows 分支没走到），漏了不会报错——只会让会话里少几个工具（模型自己说「我没有执行
+# 命令的工具」，而文件/网页工具都在）。另外三个是 dev/可选能力，体积极小，一并带上免得再踩。

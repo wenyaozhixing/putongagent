@@ -1,0 +1,15 @@
+{
+  "_root": "fixture-multilang",
+  "_note": "多语言通用性用例：Java/C#/Kotlin/Go/C/Python 的【方法级】命中（不是只到文件）。仅当 init 过该 fixture 后可跑：node scripts/code-index.mjs init --root cases/fixture-multilang",
+  "cases": [
+    { "query": "创建订单", "expect": "java/com/x/OrderService.java" },
+    { "query": "订单金额校验", "expect": "java/com/x/OrderService.java" },
+    { "query": "按用户查订单", "expect": "kotlin/OrderRepo.kt" },
+    { "query": "订单退款", "expect": "kotlin/OrderRepo.kt" },
+    { "query": "订单列表接口", "expect": "csharp/OrderController.cs" },
+    { "query": "库存检查", "expect": "csharp/OrderController.cs" },
+    { "query": "订单总额计算", "expect": "c/order.c" },
+    { "query": "退款接口", "expect": "go/order.go" },
+    { "query": "校验金额是否超过订单金额", "expect": "src/order_gbk_note.py" }
+  ]
+}

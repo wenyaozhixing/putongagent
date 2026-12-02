@@ -1,0 +1,18 @@
+/* tab 拖动排序（HTML5 原生 DnD，见 tabbar.tsx）。
+   样式只负责"看得出来在拖、会落到哪"：被拖的淡出，落点用一道 accent 竖线标在左/右边缘。 */
+.tab.dragging{opacity:.45}
+.tab.drop-before{box-shadow:inset 2px 0 0 var(--accent)}
+.tab.drop-after{box-shadow:inset -2px 0 0 var(--accent)}
+/* 「反馈」与「设置」是同一类控件（tab 栏右端、跟哪一页无关）：同尺寸、同悬停底色。
+   不带边框、不带文字 —— 它落在一列页签的右端，只在悬停时浮出一层浅底，才读得出是控件不是页。 */
+.tab-bar-actions .tab-feedback{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-muted);cursor:pointer;transition:background .12s,color .12s}
+.tab-bar-actions .tab-feedback:hover{background:var(--surface-hover);color:var(--text)}
+.tab-bar-actions .tab-feedback:focus-visible{outline:0;box-shadow:0 0 0 3px var(--ring);color:var(--text)}
+.tab[draggable=true]{cursor:grab}
+.tab[draggable=true]:active{cursor:grabbing}
+/* 语言开关：与「反馈 / 设置 / 换肤」同一簇、同高（30px），但**带文字**——这里必须一眼看出
+   它管的是语言（写的是当前语言的原生名：中文 / English）。悬停/聚焦时才浮出一层浅底，
+   与旁边几枚无底图标同一分量，不会读成第三枚「页签」。 */
+.tab-bar-actions .tab-lang{display:grid;place-items:center;height:30px;min-width:30px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--text-muted);font:inherit;font-size: var(--fs-xs);font-weight:600;line-height:1;letter-spacing:.02em;cursor:pointer;transition:background .12s,color .12s}
+.tab-bar-actions .tab-lang:hover{background:var(--surface-hover);color:var(--text)}
+.tab-bar-actions .tab-lang:focus-visible{outline:0;box-shadow:0 0 0 3px var(--ring);color:var(--text)}

@@ -1,0 +1,1186 @@
+/**
+ * 「全部 → 市场」的样式。
+ *
+ * 视觉语言跟目录页的 Agent 卡片一致（同一套族色 tint / 微光 / 悬停上浮 / 16px 圆角），
+ * 这样「本机的 Agent」和「市场里的 Agent」看起来是一家人，而不是另一个产品。
+ *
+ * 全站设计变量在 `tokens.css`：`--text/--text-secondary/--text-muted`、`--surface*`、`--border*`、
+ * `--ok/--warn/--link` 与其 `-soft` 版本。**别用 `--text-primary` / `--surface-raised` /
+ * `--border-subtle` 这类不存在的名字**——CSS 变量没有回退值时整条声明作废，卡片会显示成「没有边框、
+ * 文字颜色继承」的灰盒子，这正是这一页以前显得粗糙的原因。
+ */
+
+/* 与目录页同宽：内容宽度本来就由 `.home-content-inner` 的 1280 收口。
+   以前这里再收窄到 1180 —— 同一视口下市场比目录少一列，卡片还比目录窄一圈、
+   左右边缘也对不齐（顶栏、目录标题都在 1280 上）。窄一档的代价是「同一批 Agent 在两个页面
+   排成不同形状」，看着像两个产品，所以这里不再另行收窄。 */
+.market {
+  max-width: 1280px;
+}
+
+/* --- 页头：左「返回 + 图标 + 标题」，右「搜索 + 排序 + 刷新」 -------------------- */
+.market-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.market-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.market-title h1 {
+  margin: 0;
+  color: var(--text);
+  font: 700 var(--fs-h) system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* 标题前的方块：给这一页一个「这里是市场」的固定标识，尺寸同目录页头像。 */
+.market-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* 页头右侧不换行：换行会让搜索框独占一行、排序掉到下面，看起来像两排按钮各管各的。
+   窄屏在下面的 @media 里才允许换行（那时确实放不下），并让搜索框独占一行。 */
+.market-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+/* 搜索框：胶囊 + 右侧清除键。清除键只在有输入时出现，所以输入框两侧留白都留够。 */
+.market-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 260px;
+  max-width: 300px;
+  min-width: 132px;
+}
+
+.market-search > svg {
+  position: absolute;
+  left: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.market-search input {
+  width: 100%;
+  padding: 9px 32px 9px 34px;
+  border: 1px solid var(--border-input);
+  border-radius: 999px;
+  outline: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-md);
+  transition: border-color 0.14s, background 0.14s, box-shadow 0.14s;
+}
+
+.market-search input:focus {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.market-search-clear {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-4);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.market-search-clear:hover {
+  background: var(--surface-5);
+  color: var(--text);
+}
+
+/* 排序：只有两项的分段控件。选中态靠白底 + 一档阴影，跟 tab 栏同一套语汇。 */
+.market-sort {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.market-sort-item {
+  padding: 5px 12px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+
+.market-sort-item:hover {
+  color: var(--text);
+}
+
+.market-sort-item.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.market-sort-item:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+/* --- 分类导航：一行横向滚动的胶囊，名字用人话，角标是该类商品数 ------------------ */
+/*
+ * 不折成多行：11 个分类折行会把首屏顶下去三分之一；横向滚动在这里很自然
+ * （一行「全部 / 办公 / 内容 …」，手机上也是左右滑）。滚动条藏起来，但藏起来的胶
+ * 囊看不出来——所以两侧给箭头，滚到头对应的箭头就消失。
+ */
+.market-category-rail {
+  position: relative;
+  margin: -4px 0 14px;
+}
+
+.market-categories {
+  display: flex;
+  gap: 5px;
+  padding-bottom: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* 两侧留出箭头的宽度，滚到头时第一/最后一个胶囊不会被箭头盖住。 */
+  scroll-padding-inline: 28px;
+}
+
+.market-categories::-webkit-scrollbar {
+  display: none;
+}
+
+/* 箭头：浮在两端、带一层渐隐底色，看得出「右边还有」。 */
+.market-category-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: color 0.14s, border-color 0.14s;
+}
+
+.market-category-arrow:hover {
+  border-color: var(--text-secondary);
+  color: var(--text);
+}
+
+.market-category-arrow:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.market-category-arrow.left {
+  left: -2px;
+}
+
+.market-category-arrow.right {
+  right: -2px;
+}
+
+/* 箭头旁边的渐隐：胶囊滚到箭头底下不会硬切一半。只在还有内容的那侧显示。 */
+.market-category-rail::before,
+.market-category-rail::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 2px;
+  z-index: 1;
+  width: 26px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s;
+}
+
+.market-category-rail::before {
+  left: 0;
+  background: linear-gradient(to right, var(--bg), transparent);
+}
+
+.market-category-rail::after {
+  right: 0;
+  background: linear-gradient(to left, var(--bg), transparent);
+}
+
+.market-category-rail.can-left::before,
+.market-category-rail.can-right::after {
+  opacity: 1;
+}
+
+.market-category {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.market-category:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.market-category.active {
+  border-color: var(--text);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.market-category:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.market-category-count {
+  min-width: 1.4em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-align: right;
+}
+
+.market-category.active .market-category-count {
+  color: var(--text-secondary);
+}
+
+/* 刷新图标转起来：点了要有反应，不然会以为没点上。 */
+.market-refresh.spinning svg {
+  animation: market-spin 0.9s linear infinite;
+}
+
+@keyframes market-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- 市场关闭时的提示条 -------------------------------------------------------- */
+.market-off {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.market-off strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: var(--fs-lg);
+}
+
+.market-off p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+/* --- 网格：与目录页的 `.catalog-grid` 逐项对齐（列宽下限 264px / 间距 16px）---
+   两个页面用的是同一个内核：列数由容器宽度决定、轨道等宽。下限和间距只要有一处不同，
+   同一视口就会出现「目录 4 列、市场 3 列」这种一眼能看出来的错位。 */
+.market-grid {
+  grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+  gap: 16px;
+}
+
+/* --- 卡片 -------------------------------------------------------------------- */
+/* 卡片尺寸＝目录页 `.tile`：200 高 / 18 内边距 / 16 圆角。
+   定高（而不是 min-height）是为了同一行卡片上下沿严格对齐——市场卡片内容多少不一，
+   自动高会在同一行里排出参差。多出来的部分由中间的可收缩区裁掉，动作区始终贴着底边。 */
+.market-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 200px;
+  min-height: 200px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 24px -22px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+/* 族色微光：只到左上角、淡到接近白底——只给「这一格属于哪一族」的余光，不当色卡用。 */
+.market-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(64% 56% at 0% 0%, var(--tile-glow, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.market-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.market-card:hover {
+  border-color: var(--tile-ring, var(--border-strong));
+  transform: translateY(-2px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05), 0 20px 36px -26px rgba(0, 0, 0, 0.5);
+}
+
+.market-card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* 骨架屏：形状跟真卡一样，只盖一层流动的高光，加载完不会「跳一下」。 */
+.market-card.skeleton {
+  cursor: default;
+  pointer-events: none;
+}
+
+.market-card.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 22%, rgba(0, 0, 0, 0.045) 42%, transparent 62%);
+  background-size: 220% 100%;
+  animation: market-shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes market-shimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -60% 0; }
+}
+
+.market-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* 头像：族色淡底 + 同族细描边；悬停整卡时反白，给一个「当前所向」。 */
+.market-avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--tile-ring, var(--border));
+  border-radius: 10px;
+  background: var(--tile-tint, var(--surface-5));
+  color: var(--tile-ink, var(--text-secondary));
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+
+.market-avatar.large {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+
+.market-card:hover .market-avatar {
+  border-color: var(--tile-ink, var(--border-strong));
+  background: var(--tile-ink, var(--surface-5));
+  color: var(--surface);
+}
+
+.market-card-name {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+/* 标题字号＝目录页 `.tile-name`（16px / -0.01em）：两个页面的 Agent 名字重量一致。 */
+.market-card-name strong {
+  overflow: hidden;
+  color: var(--text);
+  font: 700 var(--fs-lg) system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* slug 用等宽小字：它是这个商品在市场里的真名，标题撞车时靠它分辨。 */
+.market-slug {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 正文区可收缩：定高卡片里，摘要 + 标签挤不下时裁在这里，而不是把底部的动作区顶出卡片。 */
+.market-card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* 摘要字号＝目录页 `.tile-desc`（13px / 1.6），行数 2（市场卡还要留一行标签 + 底部动作）。 */
+.market-card-summary {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* 标签单行：换行会挤掉摘要，宽度不定时宁可少显示一个，也不让卡片长高。
+   仅限卡片内——详情弹窗里标签该正常换行。 */
+.market-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.market-card .market-card-tags {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.market-card-foot {
+  margin-top: auto;
+  padding-top: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* 元信息行＝目录页 `.tile-meta`（11px 灰）。 */
+.market-facts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 卡片底行变窄后这里可能放不下全部事实（版本 / 大小 / 状态），所以让它可收缩、最后一个先被裁掉；
+   右边的动作按钮是 `flex: 0 0 auto`，永远完整——按钮被裁等于功能消失。
+   只作用于卡片，详情弹窗里的同一行继续正常换行。 */
+.market-card-foot .market-facts {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 7px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+}
+
+.market-card-foot .market-facts > * {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* 右上角状态胶囊（详情弹窗头部）：卡片把状态搬到底行了，这里只剩弹窗在用。 */
+.market-card-flags {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 5px;
+}
+
+.market-version {
+  padding: 0 6px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.market-card-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.market-card-actions .primary,
+.market-card-actions .secondary {
+  padding: 6px 11px;
+  font-size: var(--fs-sm);
+}
+
+/* 安装进度：一根细条 + 百分比。只有一个转圈时，80% 和卡在 5% 长得一模一样。 */
+.market-progress {
+  flex: 0 1 140px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.market-progress-bar {
+  flex: 1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-4);
+}
+
+.market-progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ok-bright);
+  transition: width 0.3s ease;
+}
+
+.market-progress-text {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.market-installing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+/* --- 胶囊标签 ---------------------------------------------------------------- */
+.market-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--chip-border);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.market-chip.free,
+.market-chip.installed {
+  border-color: rgba(75, 156, 102, 0.32);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.market-chip.paid {
+  border-color: var(--warn-soft-border);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.market-chip.update {
+  border-color: var(--link-ring-strong);
+  background: var(--link-soft);
+  color: var(--link);
+}
+
+/* --- 空态 / 加载更多 ---------------------------------------------------------- */
+.market-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 56px 20px;
+  border: 1px dashed var(--border-input);
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  text-align: center;
+}
+
+.market-empty svg {
+  color: var(--text-muted);
+}
+
+.market-empty p {
+  margin: 0;
+}
+
+.market-more {
+  display: flex;
+  justify-content: center;
+  padding: 18px 0 6px;
+}
+
+/* --- 弹窗内（冲突 / 结果 / 详情） --------------------------------------------- */
+.market-conflict-text {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  line-height: 1.7;
+}
+
+.market-conflict-options {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.market-conflict-options li {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.market-conflict-options strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+
+.market-conflict-options span {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.market-conflict-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.market-warnings {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+/* 提示条（如「这个包带脚本」）：琥珀软底 + 图标，不用纯色警告框，避免整块变红。 */
+.market-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--warn-soft-border);
+  border-radius: 12px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.market-callout svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+/* 详情：头像 + 标题 + 标签的「头图」，下面是事实行、正文、版本表。 */
+.market-detail {
+  display: grid;
+  gap: 12px;
+}
+
+.market-detail-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.market-detail-id {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.market-detail-id strong {
+  overflow: hidden;
+  color: var(--text);
+  font: 700 var(--fs-h) system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.market-detail-body {
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  line-height: 1.7;
+}
+
+.market-versions h3 {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.market-versions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.market-versions li {
+  display: grid;
+  grid-template-columns: 72px 1fr 72px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.market-versions li span:first-child {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.market-versions li span:last-child {
+  text-align: right;
+}
+
+/* 包体检摘要里的脚本清单：要具体到文件名，而不是一句笼统的警告。 */
+.market-scripts {
+  margin: 0;
+  padding: 8px 12px 8px 28px;
+  border: 1px dashed var(--border-input);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--fs-xs);
+  line-height: 1.65;
+  word-break: break-all;
+}
+
+.market-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* --- 窄屏：搜索框独占一行，页头不挤成三截 ------------------------------------ */
+@media (max-width: 640px) {
+  .market-head-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .market-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  /* 窄屏单列也不改成自动高：目录页的卡片在同宽度下仍是 200 高，两边保持一样的形状。 */
+  .market-card {
+    min-height: 200px;
+  }
+}
+
+/* 关掉动效的系统设置要真的关掉：上浮、高光流动、进度过渡都算动效。 */
+@media (prefers-reduced-motion: reduce) {
+  .market-card,
+  .market-progress-bar span,
+  .market-sort-item,
+  .market-search input {
+    transition: none;
+  }
+
+  .market-card:hover {
+    transform: none;
+  }
+
+  .market-card.skeleton::after,
+  .market-refresh.spinning svg {
+    animation: none;
+  }
+}
+
+/* --- 账号：页头右侧的登录 / 邮箱 / 我的商品 ---------------------------------- */
+.market-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 邮箱可能很长：只占一行，超出的部分省略；完整地址在 title 里。 */
+.market-account-user {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.market-tab {
+  padding: 6px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+
+.market-tab:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.market-tab.active {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--text-on-dark);
+}
+
+.market-tab:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.market-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 验证码发出去之后那句「已发到某个邮箱」：比提示条轻，比正文重。 */
+.market-login-sent {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+/* --- 我的商品 ---------------------------------------------------------------- */
+.market-author {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.market-author-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.market-author-head h2 {
+  margin: 0 0 4px;
+  font: 700 var(--fs-h) system-ui, sans-serif;
+  color: var(--text);
+}
+
+.market-author-head p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.market-author-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.market-author-actions .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.market-author-loading {
+  margin: 0;
+  padding: 18px 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.market-author-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.market-author-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.market-author-row:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.market-author-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 420px;
+}
+
+.market-author-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.market-author-title strong {
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: 650;
+}
+
+/* 状态胶囊：颜色只用来说明「现在轮到谁」，与目录页的成功/警告口径一致。 */
+.market-status {
+  padding: 2px 9px;
+  border: 1px solid var(--border-input);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.market-status.live {
+  border-color: transparent;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.market-status.review {
+  border-color: transparent;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.market-status.delisted {
+  border-color: transparent;
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.market-author-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--warn);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.market-author-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.market-author-row-actions .secondary.danger,
+.market .secondary.danger {
+  color: var(--bad);
+  border-color: var(--bad-soft-border, var(--border-input));
+}
+
+.market .primary.danger {
+  background: var(--danger);
+  color: var(--text-on-dark);
+}
+
+.market-author-share {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+/* 表单里的小字提示：与 `.modal-field` 的 label 同色但更轻。 */
+.market-field-hint {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+
+.market-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 12px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.market-check input {
+  margin-top: 2px;
+  flex: none;
+}
+
+/* 空态里的下一步动作（重试 / 清空搜索）。 */
+.market-empty-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.market-empty-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* 变更日志：纯文本，作者按行写，保留换行。 */
+.market-changelog {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* 登录表单：一行一个字段，验证码与「发送」按钮同一行。 */
+.market-field {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.market-field input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.market-code-row {
+  display: flex;
+  gap: 8px;
+}
+
+.market-code-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  letter-spacing: 2px;
+}
+
+.market-code-row button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+

@@ -1,0 +1,32 @@
+# 复制本目录来建一个新 Benchmark：
+#   evaluation/<benchmark-name>/benchmark.yaml
+#
+# 建好后先用它跑一次 baseline，确认它真能区分好坏（不区分就没意义），
+# 再把 frozen 改成 true。用于版本比较的 Benchmark 必须是 true。
+
+name: <benchmark-name>
+version: 1
+frozen: false
+description: <一句话：这个 Benchmark 测什么能力>
+
+evaluator:
+  type: deterministic          # deterministic | semantic | mixed
+  script: evaluation/<benchmark-name>/check.py   # 输出单行 JSON，见 ../README.md
+  # semantic / mixed 还需要：
+  # model: <评审模型>
+  # weights: {<维度>: <权重>}    # 权重之和为 1
+  # note: 重复打分波动约 ±N 分
+
+tasks:
+  - id: <任务 id>
+    weight: 1
+    check: <确定性检查名，见 ../README.md 的「可用检查」表>
+    # 需要真实产出而不是纯检查时，改用：
+    # prompt: <固定任务，每次一样>
+    # seed: <固定种子>
+
+promotion:
+  minDelta: 3                  # 均分至少提升这么多
+  minScore: 75                 # 绝对下限
+  maxAllowedTaskRegression: 2  # 单项最多允许退多少
+  requireNoDeterministicFailure: true

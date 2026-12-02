@@ -1,0 +1,610 @@
+
+:root { font-family:system-ui,-apple-system,'Segoe UI',sans-serif; color:var(--text); background:var(--bg); font-synthesis:none; text-rendering:optimizeLegibility; }
+*{box-sizing:border-box} body{margin:0;min-width:320px;background:var(--bg)} button,textarea,select{font:inherit} button{cursor:pointer}
+
+/* --- 全站滚动条 ---------------------------------------------------------------
+   浏览器默认那条（浅灰实底轨道 + 上下箭头方块 + 直角滑块）压在浅色卡片旁边像根水泥柱，
+   跟这套圆角卡片完全不搭。这里统一成：无轨道底色、6px 圆角滑块、去掉两端箭头。
+   颜色走 --scroll-thumb，所以八套皮肤（含深色）自动跟着变；hover 时加深一档，便于确认抓到的是滑块。
+   不加 !important：局部仍可覆盖（聊天区 .messages 的 6px、输入框隐藏滚动条等），
+   且滑块用 padding-box + 2px 透明边做出「细但还能抓」的手感。
+
+   两个引擎的分开写：Chromium 一旦看到 scrollbar-width / scrollbar-color 是「非 auto」，
+   就会**整个忽略** ::-webkit-scrollbar*，退回它自己的原生滚动条（宽度不可控，还带两端的箭头方块）。
+   所以标准属性只给不支持 webkit 伪元素的那半边（Firefox）；Chromium / Safari 走下面那组。 */
+@supports not selector(::-webkit-scrollbar) {
+  *{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--scroll-thumb);background-clip:padding-box;border:2px solid transparent;border-radius:999px}
+*::-webkit-scrollbar-thumb:hover{background:var(--text-muted);background-clip:padding-box}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+/* `--shell-pad` 是外壳的左右留白，只在这一处定义：顶栏按它留白，滚动区（.home-content）再按它
+   反向外扩。以前滚动区自己 max-width:1280 居中，于是滚动条落在页面中间那 1280 的右边缘，
+   离窗口右边还有一大段空白——看着像条浮在内容里的灰线。现在滚动区铺满整窗（见 .home-content），
+   滚动条就贴在窗口最右边。 */
+.shell{min-height:100vh}.home-shell{--shell-pad:5vw;height:calc(100vh - 46px);min-height:0;display:flex;flex-direction:column;padding:0 var(--shell-pad);overflow:hidden}.topbar{height:76px;width:100%;display:flex;align-items:center;justify-content:space-between;max-width:1280px;margin:0 auto}.brand{display:flex;align-items:center;gap:10px;font: 700 var(--fs-h) system-ui, sans-serif}.brand-mark{width:30px;height:30px;display:grid;place-items:center;flex:none}.primary,.secondary,.danger,.new-chat,.nav-item,.icon-button{display:inline-flex;align-items:center;gap:7px;border:0}.primary{padding:10px 15px;border-radius:11px;background:var(--brand);color:var(--brand-fg);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08)}.primary:hover{background:var(--brand-hover);transform:translateY(-1px)}.secondary{padding:9px 12px;border-radius:10px;background:var(--surface-3);color:var(--text-secondary);border:1px solid var(--border)}.secondary:hover{background:var(--surface-5)}.secondary:disabled,.primary:disabled{opacity:.5;cursor:default}/* tab 栏 = 唯一的导航条：左边一列「页」（全部 / 各智能体），右边一簇偏好控件（设置 / 换肤）。
+   右侧那簇不跟着 tab 一起横滚：tab 再多，设置与换肤也不该被挤出去。
+   「设置」是**一页**（点开就占下面的内容区，与 agent tab 平级，所以在这里也高亮），
+   不是首页顶栏里的一枚按钮——导航只此一条，动作都留在各页自己的顶栏里。
+
+   右侧那两枚刻意做成**无文字、无底、无框的图标**（齿轮 + 调色板）：这里既不是导航（不用文字说去哪），
+   也不是主操作（不该抢视觉）。带框的药丸跟旁边的**页签**太像，会被读成「又一页」；图标只在悬停或
+   「设置」正开着时浮出一层浅底，那点分量差别正好说明「这俩是控件」。名字在 aria-label / title 里。 */
+.tab-bar{display:flex;align-items:stretch;height:46px;padding:8px 14px 0;background:var(--surface-5);border-bottom:1px solid var(--border)}.tab-strip{display:flex;align-items:flex-end;gap:2px;flex:1;min-width:0;overflow-x:auto}.tab-bar-actions{display:flex;align-items:flex-end;gap:2px;flex:0 0 auto;margin-left:14px}.tab-settings{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-muted);cursor:pointer;transition:background .12s,color .12s}.tab-settings:hover{background:var(--surface-hover);color:var(--text)}.tab-settings:focus-visible{outline:0;box-shadow:0 0 0 3px var(--ring);color:var(--text)}.tab-settings.active{background:var(--surface);color:var(--text)}.tab{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border:1px solid var(--border);border-bottom:0;border-radius:9px 9px 0 0;background:var(--bg);color:var(--text-muted);font-size: var(--fs-sm);white-space:nowrap;cursor:pointer;max-width:220px}.tab:hover{background:var(--surface-hover);color:var(--text)}.tab.active{background:var(--surface);color:var(--text);font-weight:600;border-color:var(--border-strong)}.tab-close{position:relative;display:grid;place-items:center;width:17px;height:17px;flex:0 0 auto;border:0;border-radius:5px;background:transparent;color:var(--text-muted);cursor:pointer}/* 17px 图标本身低于 WCAG 2.2 的 24px 触控下限，用不可见伪元素把可点区撑到 25×25，避免动布局 */
+.tab-close::after{content:"";position:absolute;inset:-4px;border-radius:5px}.tab-close:hover{background:var(--danger-soft);color:var(--bad)}
+/* 滚动区＝整窗宽（负外边距把 .home-shell 的左右留白抵掉），滚动条因此贴在窗口最右边缘。
+   内容宽度交回给内层的 .home-content-inner（max-width:1280 居中），排版与原来一致。
+   只改宽度归属，不搬家滚动：滚动仍然发生在这里（不是 .home-shell），顶栏照旧不跟着动。 */
+.home-content{width:auto;margin-inline:calc(-1 * var(--shell-pad));padding:42px var(--shell-pad) 56px;flex:1;min-height:0;overflow:auto}.home-content-inner{width:100%;max-width:1280px;margin:0 auto;min-width:0}.hero-row{display:flex;justify-content:space-between;align-items:end;gap:32px}.eyebrow{margin:0 0 9px;color:var(--text-secondary);font-size: var(--fs-xs);font-weight:700;letter-spacing:.16em}h1{margin:0;font:700 clamp(34px,4vw,52px)/1.05 system-ui, sans-serif;letter-spacing:-.045em}h2{margin:0;font: 700 var(--fs-h) system-ui, sans-serif}.sub{margin:15px 0 0;color:var(--text-muted);font-size: var(--fs-lg);line-height:1.6}.sub.wide{max-width:680px}.agent-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:var(--surface-5);color:var(--text-secondary)}.agent-avatar.small{width:36px;height:36px;border-radius:11px}.status-dot{width:7px;height:7px;border-radius:999px;background:var(--ok-bright);box-shadow:0 0 0 4px rgba(75,156,102,.1)}.status-dot.offline{background:var(--dot-off);box-shadow:none}
+.workspace-shell{display:grid;grid-template-columns:244px minmax(0,1fr);background:var(--surface)}.sidebar{height:calc(100vh - 46px);position:sticky;top:0;padding:12px 12px;border-right:1px solid var(--surface-5);background:var(--surface-2);overflow:hidden;display:flex;flex-direction:column}.side-agent{display:flex;align-items:center;gap:10px;padding:2px 34px 18px 9px}.side-agent>div{min-width:0;overflow:hidden}.side-agent strong{display:block;font-size: var(--fs-md);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side-agent span{display:block;margin-top:3px;font-size: var(--fs-xs);color:var(--text-secondary)}/* 主 CTA 走 --brand（与 .primary 同源），不走 --accent：--accent 在默认皮肤里是近黑，换肤后各皮肤自己覆盖，
+   结果只有默认皮肤下这个按钮是黑的、看着不像同一套配色。 */
+.new-chat{width:100%;justify-content:center;padding:8px;background:var(--brand);color:var(--brand-fg);border-radius:10px;font-size: var(--fs-md);font-weight:600}.new-chat:hover:not(:disabled){background:var(--brand-hover)}.new-chat:disabled{background:var(--surface-5);color:var(--text-muted);cursor:default}.nav-list{display:grid;gap:2px;margin-top:10px}.nav-item{width:100%;padding:7px 10px;border-radius:9px;background:transparent;color:var(--text-muted);text-align:left;font-size: var(--fs-md);line-height:18px}/* 侧栏字号刻度（对齐 DSH 侧栏 14/13/12）：导航项 13、会话标题 12.5、会话状态与分区标签 10.5。导航项原先不声明字号，继承 body 的 16px，比会话列表粗一圈，是「资产/对话 字太大」的根因。 */.nav-item:hover{background:var(--surface-4);color:var(--text)}.nav-item.active{background:var(--surface-5);color:var(--text);font-weight:600}.session-section{margin-top:20px;flex:1;min-height:0;overflow:auto}.session-label{margin:12px 9px 8px;color:var(--text-muted);font-size: var(--fs-xs);font-weight:700;letter-spacing:.1em}.session-item{width:100%;display:block;border:0;border-radius:8px;padding:9px;text-align:left;background:transparent;color:var(--text-secondary);font-size: var(--fs-sm);line-height:17px}.session-item:hover,.session-item.active{background:var(--surface-4);color:var(--text)}.session-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.session-item>span:last-child{display:block;margin-top:3px;color:var(--text-muted);font-size: var(--fs-xs)}
+/* 「运行中」的状态字用绿色，跟 tab 栏 / 卡片 / 头部的绿点同一套语义（见 .run-dot/.run-badge）。 */
+.session-item>.session-status.running{color:var(--ok);font-weight:600}
+/* 侧边栏左下角：设置这类"永远在那儿"的入口固定在底部，不被会话列表挤走 */
+/* 分割线用 `--border` 而不是 `--surface-5`：后者与侧栏底色几乎同色，38 条会话压上来时那条线等于看不见，
+   用户会把「帮助」读成"某条会话"。 */
+.sidebar-footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--border)}
+.sidebar-footer .nav-item{width:100%}
+
+/* 设置页：只读的平台状态 + 唯一的共享配置（模型提供商） */
+.settings-section{margin:0;scroll-margin-top:20px}
+/* 段头：图标 32px 的圆角方块 + 标题 / 说明两行。图标顶部对齐第一行标题（而不是整体居中）——
+   说明文字常常两行，整体居中会让图标浮在标题和说明之间，看着像没对齐。 */
+.settings-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+/* 图标：34px 圆角方块 + 17px 图标。尺寸是量出来的——15px 图标装进 28px 方块时，笔画只有 1.5px，
+   在浅底上看着像一团脏点（橙色的插头尤其）；17px + 34px 之后笔画才立得住。
+   颜色用 `--text-secondary` 而不是品牌橙：一页 8 枚橙图标会互相抢，反而看不出哪枚是哪个。 */
+.settings-icon{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text-secondary)}
+.settings-head-text{min-width:0}
+.settings-head h2{margin:0;font: 650 var(--fs-lg)/1.35 system-ui, sans-serif;letter-spacing:-.01em;color:var(--text)}
+/* 说明：13px + --text-secondary。原来 12px 的 --text-muted 又被 74ch 卡在约 460px 宽，
+   在 1200px 宽的版面里成了一条细长的灰带，看着像脚注而不是说明。现在行宽放到 86ch（约 640px），
+   既有足够对比度，也不至于拉成一行 150 字的超长行。 */
+.settings-head p{margin:3px 0 0;max-width:86ch;color:var(--text-secondary);font-size: var(--fs-md);line-height:1.7}
+.settings-note{margin:12px 0 0;max-width:96ch;color:var(--text-muted);font-size: var(--fs-sm);line-height:1.75}
+.settings-note code{font-size: var(--fs-xs)}
+/* 智能体设置页：内容比全平台设置窄（一页两张卡 + 一个动作），不给宽表格留位置；行宽收窄才好读。 */
+.settings-page{max-width:760px}
+.settings-lead{margin:0 0 26px;color:var(--text-muted);font-size: var(--fs-sm);line-height:1.6}
+/* 「现在生效的值」加重、来源做成 chip：这两个信息以前混在一句 12px 灰字里，还夹着折行的内部 id。 */
+.settings-now{color:var(--text);font-weight:600;overflow-wrap:anywhere}
+.setting-chip{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface-3);color:var(--text-muted);font-size: var(--fs-xs);white-space:nowrap;vertical-align:1px}
+.settings-warn{display:block;margin-top:4px;color:var(--warn)}
+/* 设置页里「少数几个选项」的形态（目前只有界面语言）：胶囊按钮，选中态由 :has(input:checked) 画。
+   不复用 .export-pill —— 那是导出弹窗的类，两个功能共用一个类名，改一个会伤另一个。 */
+.settings-choices{display:flex;flex-wrap:wrap;gap:6px}
+.settings-choices label{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border:1px solid var(--border);border-radius:999px;font-size: var(--fs-md);cursor:pointer;transition:background .12s,border-color .12s}
+.settings-choices label:has(input:checked){border-color:var(--border-strong);background:var(--surface-2);font-weight:600}
+.settings-choices input{accent-color:var(--accent)}
+/* 贴底动作条：一个保存键永远在右下角同一点，不随内容长短漂移，也不再单独占一张卡。 */
+.settings-savebar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 16px;border:1px solid var(--border);border-radius:13px;background:var(--surface);box-shadow:0 -1px 0 var(--border-soft),0 8px 20px -18px rgba(23,23,23,.5)}
+.settings-savebar .primary{padding:8px 18px}
+.settings-note code,.setting-value code{font: var(--fs-xs) ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface-3);border-radius:6px;padding:2px 6px;color:var(--text-secondary);word-break:break-all}
+.setting-value{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+/* 设置页里提供商列表不再单独滚动（整页在滚），并给表单一条分隔线 */
+.settings-card .provider-list{max-height:none;overflow:visible;padding:14px 16px 16px}/* 卡片自己没内边距，列表行以前直接压在卡片边框上（用户：「都挨着边了」）。表单已改成弹窗，不再需要单独的内边距修复。 */
+.workspace-main{min-width:0;height:calc(100vh - 46px);display:grid;grid-template-rows:auto auto 1fr;background:var(--surface)}.workspace-header{min-height:54px;padding:10px 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-soft)}.header-actions{display:flex;align-items:center;gap:9px}.runtime-badge{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:9px;background:var(--surface-3);color:var(--text-muted);font-size: var(--fs-xs)}.page-content{width:min(1120px,calc(100% - 60px));margin:0 auto;padding:38px 0 60px;overflow:auto}.page-title{margin-bottom:28px}.page-title h1{font-size: var(--fs-xl)}.page-title .sub{max-width:620px;font-size: var(--fs-lg)}.hero-buttons{display:flex;gap:9px}.state-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;margin:34px 0;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden}.state-strip>div{display:flex;flex-direction:column;gap:7px;padding:17px 18px;background:var(--surface-hover)}.state-strip strong{font-size: var(--fs-lg);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.muted{color:var(--text-muted);font-size: var(--fs-xs);text-transform:uppercase;letter-spacing:.08em}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}.stat-card{padding:16px 14px;border:1px solid var(--border);border-radius:13px;background:var(--surface)}.stat-card span{display:block;color:var(--text-muted);font-size: var(--fs-xs)}.stat-card strong{display:block;margin-top:9px;font: 700 var(--fs-h) system-ui, sans-serif}.split-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{border:1px solid var(--border);border-radius:15px;background:var(--surface)}.panel-title{padding:16px 17px;border-bottom:1px solid var(--border-soft)}
+.list-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.knowledge-card,.workflow-card{padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.knowledge-card h3,.workflow-card h3{margin:0;font: 700 var(--fs-lg) system-ui, sans-serif}.knowledge-card p,.workflow-card p{margin:9px 0 0;color:var(--text-muted);font-size: var(--fs-sm);line-height:1.6}.card-foot{display:flex;justify-content:space-between;gap:12px;margin-top:15px;color:var(--text-muted);font-size: var(--fs-xs)}.workflow-card svg{color:var(--text-secondary)}.workflow-card h3{margin-top:14px}.workflow-card.invalid{border-color:#e0a0a0}.workflow-card.invalid p{color:#b4453f}.settings-card{margin:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 1px 2px rgba(23,23,23,.04),0 10px 26px -22px rgba(23,23,23,.35)}
+/* 卡片圆角靠首/末行自己带（**不用** overflow:hidden）：卡片里有模型选择器的弹层（`.picker-pop`，
+   绝对定位往下/往上弹），一旦父级 hidden 就被裁掉一半。 */
+.settings-card .setting-row:first-child{border-top-left-radius:13px;border-top-right-radius:13px}
+.settings-card .setting-row:last-child{border-bottom-left-radius:13px;border-bottom-right-radius:13px}
+/* 行高 14/18（原来 15/18）：一屏能多露一行，同时把行标题提到 --fs-md —— 12px 的灰字是
+   「帮助/诊断」那块最难看的地方（同层级的标签比说明文字还小）。 */
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:48px;padding:13px 18px;border-bottom:1px solid var(--border-soft);transition:background .12s}
+.setting-row:hover{background:var(--surface-2)}
+.setting-row:last-child{border-bottom:0}
+.setting-row span{color:var(--text-secondary);font-size: var(--fs-md)}
+/* 行标题：加了图标也仍是「一行文字」，图标 22px 圆角底，与右边取值同一基线。
+   选择器带 `.setting-row` 前缀是有意的：上面那条 `.setting-row span` 会把字号/颜色按
+   12px 灰字压到内层 span 上，前缀不够就整行退回「小灰字 + 大图标」的错位。 */
+.setting-row .setting-label{display:inline-flex;align-items:center;gap:9px;color:var(--text-secondary);font-size: var(--fs-md);font-weight:500;line-height:1.45}
+.setting-row .setting-label-icon{flex:0 0 auto;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--surface-3);color:var(--text-muted)}
+.setting-row .setting-label-icon svg{width:13px;height:13px}
+/* 取值一侧统一 13px、颜色提到 --text：只读事实（版本/路径/时间）以前是 12px + 灰，读起来像脚注。 */
+.setting-row strong{font-size: var(--fs-md);color:var(--text);text-align:right;word-break:break-all}
+.setting-row > code{font-size: var(--fs-sm)}.empty-state{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--text-muted);font-size: var(--fs-sm)}.loading-screen,.page-loading{display:grid;place-items:center;color:var(--text-muted);font-size: var(--fs-md)}.loading-screen{min-height:100vh}.page-loading{min-height:50vh}.error-banner{margin:0 30px 8px;padding:10px 12px;border:1px solid var(--bad-soft-border);border-radius:9px;background:var(--bad-soft);color:var(--bad);font-size: var(--fs-sm)}
+@media(max-width:1050px){.stat-grid{grid-template-columns:repeat(3,1fr)}.workspace-shell{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:720px){.channel-row{flex-wrap:wrap}.channel-actions{width:100%;justify-content:flex-end}.home-shell{--shell-pad:18px;padding:0 var(--shell-pad)}.topbar{height:64px}.home-content{padding-top:28px}.hero-row{align-items:flex-start;flex-direction:column}.hero-buttons{width:100%}.hero-buttons>*{flex:1;justify-content:center}.split-grid,.list-grid,.skill-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}.workspace-shell{grid-template-columns:1fr}.sidebar{position:fixed;z-index:10;inset:0 auto 0 0;width:244px;transform:translateX(-100%)}.workspace-header{padding:10px 16px}.page-content{width:calc(100% - 32px);padding-top:26px}.page-title h1{font-size: var(--fs-xl)}.state-strip{grid-template-columns:1fr}.header-actions .secondary{font-size:0;padding:9px}.runtime-badge{display:none}}
+.prompt-box{max-height:42vh;overflow:auto;padding:16px 17px;color:var(--text-secondary);font: var(--fs-sm)/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word}
+/* Skills / 技能：卡片网格，与工作流、知识卡片同族 —— 图标 + 名称 + 版本 + 描述 + 分类 */
+.skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.skill-card{display:flex;gap:13px;align-items:flex-start;width:100%;padding:16px 17px;text-align:left;font:inherit;color:inherit;border:1px solid var(--border);border-radius:14px;background:var(--surface);transition:.16s ease}
+.skill-card:hover{border-color:var(--border-strong);transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.05)}
+.skill-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--surface-4);color:var(--text-muted);transition:.16s ease}
+.skill-card:hover .skill-icon{background:var(--accent);color:var(--accent-fg)}
+.skill-body{display:flex;min-width:0;flex:1;flex-direction:column;gap:6px}
+.skill-head{display:flex;align-items:center;gap:8px;min-width:0}
+.skill-head strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font: 700 var(--fs-lg) system-ui, sans-serif;letter-spacing:-.01em}
+.skill-badge{flex:0 0 auto;padding:2px 7px;border-radius:999px;background:var(--chip-bg);color:var(--text-secondary);font-size: var(--fs-xs);font-weight:600;font-variant-numeric:tabular-nums}
+.skill-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text-muted);font-size: var(--fs-sm);line-height:1.55}
+.skill-cat{align-self:flex-start;margin-top:1px;color:var(--text-muted);font-size: var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+.modal-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--overlay);backdrop-filter:blur(3px);padding:24px}.modal{width:min(460px,100%);padding:24px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:0 24px 70px rgba(0,0,0,.18)}.modal-title{display:flex;flex-direction:column;gap:5px;margin-bottom:18px}.modal-title strong{font: 700 var(--fs-h) system-ui, sans-serif}.modal-title span{color:var(--text-secondary);font-size: var(--fs-sm)}.modal-field{display:grid;gap:7px;margin-bottom:14px;color:var(--text-secondary);font-size: var(--fs-xs);font-weight:600}.modal-field input,.modal-field textarea,.modal-field select{width:100%;padding:11px 12px;border:1px solid var(--border-input);border-radius:10px;outline:0;background:var(--surface-2);color:var(--text);font:inherit;font-size: var(--fs-md);line-height:1.55;resize:vertical}.modal-field input:focus,.modal-field textarea:focus,.modal-field select:focus{border-color:var(--border-strong);background:var(--surface)}.modal-error{margin-bottom:12px;padding:9px 11px;border:1px solid var(--bad-soft-border);border-radius:9px;background:var(--bad-soft);color:var(--bad);font-size: var(--fs-sm)}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:4px}
+
+/* 说明文字与行标题同尺（13px/次级色）：12px 的灰字在「帮助/诊断」那块被点过名。 */
+.setting-hint{color:var(--text-secondary);font-size: var(--fs-md);margin-top:2px;line-height:1.7}
+/* 卡片里的说明段（如市场的「浏览器不直连」）：卡片自己没内边距，光靠 margin 会贴着卡片左边框。 */
+.settings-card>.setting-hint{padding:2px 18px 14px;line-height:1.7;max-width:88ch}
+.setting-saved{color:var(--ok);font-size: var(--fs-sm);margin-top:6px}
+.status-ok{color:var(--ok)}
+.status-off{color:var(--bad)}
+/* 输入控件统一焦点环（键盘可达性）：只加在设置卡片里，不碰聊天页的输入 */
+.settings-card input:not([type=file]),.settings-card textarea,.settings-card select{transition:border-color .12s,box-shadow .12s}
+.settings-card input:not([type=file]):focus,.settings-card textarea:focus,.settings-card select:focus{outline:0;border-color:var(--border-strong);box-shadow:0 0 0 3px var(--ring)}
+
+/* 设置页骨架：左目录（sticky）+ 右分段。窄屏折成一列，目录变成横向 chips。
+   宽度**不再另行收窄**：它跟着 `.home-content-inner` 的 1280，左右边缘与顶栏、智能体目录对齐
+   —— 以前这里卡 1120、卡片再卡 760，设置页看着比上面窄一大截。 */
+.settings-layout{display:grid;grid-template-columns:176px minmax(0,1fr);gap:38px;align-items:start}
+/* 左侧目录：一行 = 图标 + 名字。选中态是**当前正看着的那一段**（滚动时跟着走，见
+   components/settings-section.tsx 的 SettingsNav），所以要有明显底色 + 左侧一条竖线；
+   只靠字色深浅的话，长页面里用户看不出「这目录是可点的」。
+   整块给一条右侧细分隔线，把「导航」和「内容」分开 —— 以前两栏只靠 38px 空白分隔，宽屏下像一栏。 */
+.settings-nav{position:sticky;top:18px;display:grid;gap:2px;align-content:start;padding-right:12px;border-right:1px solid var(--border-soft)}
+.settings-nav button,.settings-nav a{display:flex;align-items:center;gap:9px;padding:7px 10px;border:0;border-radius:9px;background:none;color:var(--text-secondary);font: 500 var(--fs-md) system-ui, sans-serif;text-align:left;text-decoration:none;cursor:pointer;transition:background .12s,color .12s}
+.settings-nav button:hover,.settings-nav a:hover{background:var(--surface-2);color:var(--text)}
+.settings-nav button.active{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--border),0 1px 2px rgba(23,23,23,.04)}
+.settings-nav button:focus-visible,.settings-nav a:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+/* 目录图标比段头那枚小一档：它只是「这条通到哪」的图示，不该和正文抢注意力。 */
+.settings-nav-icon{flex:0 0 auto;display:grid;place-items:center;width:18px;height:18px;color:var(--text-muted);transition:color .12s}
+.settings-nav-icon svg{width:15px;height:15px}
+/* 选中的那条：图标跟着文字一起提亮，否则整行只有文字变黑，图标还是灰的，看着像没选中。 */
+.settings-nav button.active .settings-nav-icon{color:var(--text)}
+.settings-body{min-width:0;grid-template-columns:minmax(0,1fr);display:grid;gap:34px}/* 段落默认 min-width:auto 会被最长的不可断文本抬成 min-content（实测多出 28px，设置页出现横向滚动条、右侧复制按钮被切掉），显式归零让它们缩到列宽。 */
+.settings-body>*{min-width:0}
+/* 窄屏：目录折成横向 chips 时去掉那条竖分隔线，改在下面留一条横线。 */
+@media(max-width:900px){.settings-layout{grid-template-columns:minmax(0,1fr);gap:20px}.settings-nav{position:static;display:flex;flex-wrap:wrap;gap:4px;padding:0 0 12px;border-right:0;border-bottom:1px solid var(--border-soft)}.settings-nav button,.settings-nav a{padding:6px 10px}.settings-body{gap:28px}}
+
+/* Header: current-session runtime + model switcher */
+.header-run-select{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-input);border-radius:9px;background:var(--surface-3);padding:6px 10px}
+.header-model-select{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-input);border-radius:9px;background:var(--surface-3);padding:5px 10px;cursor:pointer}
+.header-model-select:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.header-model-label{font-size: var(--fs-xs);color:var(--text-muted);user-select:none}
+.header-run-model{border:none;background:transparent;font:inherit;font-size: var(--fs-sm);color:var(--text);cursor:pointer;max-width:220px;padding:0}
+.header-run-model:disabled{opacity:.5;cursor:default}
+.header-run-rt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size: var(--fs-xs);color:var(--text-muted)}
+
+/* Settings: vertical field layout for Runtime / Model rows */
+.setting-row.stacked{display:grid;gap:7px;grid-template-columns:minmax(0,1fr);align-items:stretch}
+.setting-row.stacked .setting-label{font-size: var(--fs-sm);font-weight:600;color:var(--text-secondary)}
+.setting-row.stacked .setting-label-icon{background:transparent;color:var(--text-muted);width:18px;height:18px}
+.setting-row.stacked span{color:var(--text-secondary);font-size: var(--fs-sm);font-weight:600}
+.setting-row.stacked select,.setting-row.stacked input{width:100%}
+.settings-card select,.settings-card input{min-width:0}
+
+/* Settings: multiple endpoint connection cards */
+.endpoint-list{display:grid;gap:10px}
+.runtime-endpoint{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-hover)}
+.runtime-endpoint.active{border-color:var(--link-bright);background:var(--link-soft);box-shadow:0 0 0 3px var(--link-ring)}
+.runtime-endpoint-radio{display:flex;align-items:center;gap:6px;padding-top:7px;color:var(--text-secondary);font-size: var(--fs-xs);cursor:pointer}
+.runtime-endpoint-fields{display:grid;gap:8px;min-width:0}
+.runtime-endpoint-fields input{width:100%;padding:8px 10px;border:1px solid var(--border-input);border-radius:9px;background:var(--surface);font-size: var(--fs-sm);outline:0}
+.runtime-endpoint-fields input:focus{border-color:var(--border-strong);background:var(--surface)}
+.endpoint-delete{align-self:center;color:var(--bad);background:transparent}
+.endpoint-delete:hover{background:var(--danger-soft);color:var(--bad)}
+
+/* Destructive confirmation: same modal shell as every other dialog */
+.danger{padding:10px 15px;border-radius:11px;background:var(--danger-soft);color:var(--bad);border:1px solid var(--bad-soft-border);font-weight:600}
+.danger:hover{background:var(--danger-soft-hover)}
+.danger:disabled{opacity:.5;cursor:default}
+.confirm-modal{width:min(420px,100%)}
+/* 一次性告知弹窗（components/shared.tsx 的 MessageDialog）：警告逐条列在标题下面，行距放宽才能扫读，
+   内容长时弹窗自己滚，不把按钮挤出屏幕。 */
+.message-warnings{margin:0 0 18px;padding:0 0 0 2px;list-style:none;display:grid;gap:9px;max-height:38vh;overflow:auto;color:var(--text-secondary);font-size: var(--fs-sm);line-height:1.65}.message-warnings li{position:relative;padding-left:13px}.message-warnings li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:var(--warn)}
+
+/* Chat header: session bound to a Runtime that is no longer available */
+.header-runtime-alert{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--bad-soft-border);border-radius:9px;background:var(--bad-soft);color:var(--bad);font-size: var(--fs-xs)}
+
+/* --- Runtime + model pickers (chat header, create agent, settings) --------- */
+.model-picker{position:relative;display:inline-flex;min-width:0}
+/* 设置行与弹窗字段都是 grid：选择器根节点不写 justify-self 就会被拉成整行宽，
+   弹层的 right:0 于是挂到行尾——离触发器一整个卡片远，还会盖住保存按钮。
+   让它按内容收缩，弹层改从触发器左缘展开（聊天头部仍在右侧，保持 right:0）。 */
+.setting-row.stacked>.model-picker,
+.setting-row.stacked>.runtime-picker,
+.modal-field>.model-picker{justify-self:start}
+.setting-row.stacked .picker-pop,
+.modal-field .picker-pop{left:0;right:auto}
+/* 行里已有「运行时」标签，触发器内不再重复；模型名也不必挤在头部那 230px 里。 */
+.setting-row.stacked .runtime-picker .header-model-label{display:none}
+.setting-row.stacked .picker-trigger{max-width:min(440px,calc(100vw - 80px))}
+.setting-row.stacked .picker-trigger-text{color:var(--text);font-size: var(--fs-sm);font-weight:500}
+.picker-trigger{display:inline-flex;align-items:center;gap:6px;max-width:230px;padding:5px 10px;border:1px solid var(--border-input);border-radius:9px;background:var(--surface-3);color:var(--text);font-size: var(--fs-sm);cursor:pointer}
+.picker-trigger:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-2)}
+.picker-trigger:disabled{opacity:.55;cursor:default}
+.picker-trigger-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picker-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:flex;width:min(360px,calc(100vw - 40px));max-height:400px;flex-direction:column;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.16);overflow:hidden}
+/* 下方放不下（弹窗里的模型选择器就在底部）时改为向上展开，由 use-picker-placement 决定。 */
+.picker-pop.drop-up{top:auto;bottom:calc(100% + 6px)}
+.picker-search{display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid var(--border-soft);color:var(--text-muted)}
+.picker-search input{width:100%;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size: var(--fs-sm)}
+.picker-list{flex:1;overflow:auto;padding:4px 0}
+.picker-group{padding-bottom:2px}
+.picker-group-head{display:flex;align-items:center;gap:6px;padding:7px 11px 4px;color:var(--text-secondary);font-size: var(--fs-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.picker-tag{padding:1px 6px;border-radius:999px;background:var(--link-soft);color:var(--link);font-size: var(--fs-xs);font-weight:600;letter-spacing:0}
+.picker-tag.builtin{background:var(--chip-bg);color:var(--text-secondary)}
+.picker-item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;border:0;background:transparent;color:var(--text);font-size: var(--fs-sm);text-align:left;cursor:pointer}
+.picker-item:hover:not(:disabled){background:var(--surface-3)}
+.picker-item.active{background:var(--link-soft);color:var(--link);font-weight:600}
+.picker-item-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picker-item-context{flex:none;font-size: var(--fs-xs);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.picker-item.active .picker-item-context{color:var(--link)}
+.picker-note{padding:6px 11px 8px;color:var(--bad);font-size: var(--fs-xs);line-height:1.5}
+.picker-note.neutral{color:var(--text-muted)}
+
+/* Chat header: the Runtime is a picker of its own (same popover shell as the model picker);
+   down runtimes carry an inline 「接入」 instead of an inert 「（不可用）」 option. */
+.runtime-picker{position:relative;display:inline-flex;min-width:0}
+.runtime-trigger-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.runtime-row{display:flex;align-items:center;gap:6px;padding-right:8px}
+.runtime-row .picker-item{flex:1}
+.runtime-picker-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.runtime-picker-dot.off{background:var(--dot-off)}
+.runtime-row .picker-item:disabled{opacity:.55;cursor:default}
+/* 「接入」：行内那一枚动作，和"选中这一行"是两件事，所以是并列的第二颗按钮（不是套在行按钮里面）。 */
+.picker-activate{flex:none;padding:2px 9px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--link);font-size: var(--fs-xs);cursor:pointer}
+.picker-activate:hover:not(:disabled){background:var(--link-soft)}
+.picker-activate:disabled{opacity:.55;cursor:default}
+
+/* 会话头部那一排控件（运行时 / 模型选择器、刷新）必须同高、同圆角、同字号。
+   通用 .secondary 是给页面按钮的（上下 9px 内边距，比选择器高出一圈），.icon-button 又没定底色，
+   直接混进这一排会同时出现三种尺码和一块浏览器默认灰底——看着像没对齐的零件。 */
+.header-actions .picker-trigger,
+.header-actions .icon-button{height:30px;padding-top:0;padding-bottom:0;border-radius:9px;font-size: var(--fs-sm)}
+.header-actions .icon-button{display:grid;place-items:center;width:30px;padding:0;border:1px solid var(--border-input);background:var(--surface-3);color:var(--text-secondary)}
+.header-actions .icon-button:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-2);color:var(--text)}
+.header-actions .icon-button:disabled{opacity:.5;cursor:default}
+/* 左边是“当前用什么跑”（运行时 / 模型），右边是“对这个视图做什么”（刷新）：一条细竖线把它们分开，免得一堆 30px 高的物件等距排成一排、看不出分组。 */.header-actions .header-divider{width:1px;height:18px;margin:0 2px;background:var(--border);flex:0 0 auto}
+.header-actions .icon-button:focus-visible{outline:0;box-shadow:0 0 0 3px var(--ring)}
+
+/* Chat: a failed turn states exactly what the Runtime/model could not resolve. */
+.message-row.system-error .message-avatar.error{background:var(--danger-soft);color:var(--bad)}
+.message-row.system-error .message-runtime{color:var(--text-muted);font-size: var(--fs-xs);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.error-bubble{border:1px solid var(--bad-soft-border);background:var(--bad-soft);color:var(--bad);white-space:pre-wrap;word-break:break-word;font-size: var(--fs-sm);line-height:1.6}
+
+/* A platform restart interrupts the running turn — expected, so it reads as a neutral notice. */
+.message-row.restart-notice .message-avatar.restart{background:var(--surface-cool);color:var(--text-secondary)}
+.restart-bubble{border:1px solid var(--notice-border);background:var(--notice-soft);color:var(--text-secondary);white-space:pre-wrap;word-break:break-word;font-size: var(--fs-sm);line-height:1.6}
+
+/* 用户主动按了「停止」也是中性结果：不红字、不带 Runtime 报错原文。 */
+.message-row.stop-notice .message-avatar.restart{background:var(--surface-cool);color:var(--text-secondary)}
+
+/* --- Overview: asset tabs (prompt / skills / workflows / knowledge) -------- */
+.seg-tabs{display:flex;gap:4px;margin:26px 0 18px;border-bottom:1px solid var(--surface-5)}
+.tab-btn{padding:9px 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-secondary);font-size: var(--fs-md);font-weight:600;cursor:pointer}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--text);border-bottom-color:var(--accent)}
+/* 「共享资源」开关：贴在页签行右端，不占一行；只在技能/工作流/知识页签出现。 */
+.system-toggle{display:flex;align-items:center;gap:6px;margin-left:auto;padding-bottom:9px;color:var(--text-secondary);font-size: var(--fs-sm);cursor:pointer;user-select:none}
+.system-toggle input{accent-color:var(--accent);cursor:pointer}
+.system-toggle:hover{color:var(--text)}
+
+.clickable{cursor:pointer}
+
+/* Knowledge search box (referenced by the view but previously unstyled) */
+.search-input{width:100%;margin-bottom:16px;padding:11px 13px;border:1px solid var(--border-input);border-radius:10px;background:var(--surface-2);color:var(--text);font:inherit;font-size: var(--fs-md);outline:0}
+.search-input:focus{border-color:var(--border-strong);background:var(--surface)}
+
+/* Read-only modal for long asset text (SKILL.md, workflow.yaml) */
+.content-modal{width:min(820px,100%);max-width:100%;display:flex;flex-direction:column;padding:20px 24px}
+.modal-content{max-height:72vh;overflow:auto;margin-top:6px;color:var(--text);font-size: var(--fs-md);line-height:1.6}
+.modal-pre{margin:0;padding:14px;border-radius:10px;background:var(--surface-3);color:var(--text);font: var(--fs-sm)/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+.modal-frontmatter{margin-bottom:12px}
+.modal-loading{padding:24px;text-align:center;color:var(--text-muted);font-size: var(--fs-md)}
+
+/* --- Schedules page -------------------------------------------------------- */
+.schedule-stats{grid-template-columns:repeat(4,1fr)}
+.schedule-card{padding:18px}
+.schedule-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.schedule-badge{padding:3px 9px;border-radius:999px;font-size: var(--fs-xs);font-weight:600}
+.schedule-badge.on{background:var(--ok-soft);color:var(--ok)}
+.schedule-badge.off{background:var(--chip-bg);color:var(--text-secondary)}
+.schedule-badge.warn{background:var(--warn-soft);color:var(--warn)}
+.schedule-badge.err{background:var(--danger-soft);color:var(--bad)}
+.schedule-cron{font: var(--fs-sm)/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text-secondary);white-space:nowrap}
+.schedule-id{display:inline-block;margin-top:8px;font: var(--fs-xs)/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text-muted);letter-spacing:.02em}
+/* 卡片只露三行，多的用省略号收尾（以前是 max-height 硬切：一半的字被切在行中间，看着像渲染坏了）。
+   全文在悬停提示里，也在「编辑」弹窗里。 */
+.schedule-prompt{margin:12px 0;color:var(--text);font-size: var(--fs-md);line-height:1.6;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.schedule-status{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size: var(--fs-xs)}
+.schedule-error{margin-bottom:12px;max-height:80px;overflow:auto;padding:8px 10px;border:1px solid var(--bad-soft-border);border-radius:8px;background:var(--bad-soft);color:var(--bad);font-size: var(--fs-xs);line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.schedule-actions{display:flex;flex-wrap:wrap;gap:8px}
+.schedule-actions .secondary{padding:7px 11px;font-size: var(--fs-sm)}
+.schedule-remove{color:var(--bad)}
+.schedule-remove:hover{background:var(--danger-soft);color:var(--bad)}
+/* 定时任务弹窗：字段多、Prompt 是长文本，窄弹窗读起来很挤。
+   几何尺寸与既有 .channel-modal/.channel-form 对齐（宽 820 / max-height calc(100vh - 48px) /
+   两列网格 + .wide 跨列 / 720px 折列），标题与底部按钮固定，中间表单区独立滚动。
+   高度按**14 寸笔记本**（1440×900 屏、浏览器内视口 ≈812px）算：旧的 48px 边距 + 三行 cron 说明 +
+   9 行 Prompt 让表单在 812 视口下就要滚 130px，最后一段 Prompt 被切在弹窗边缘。
+   现在边距收到 32px、cron 说明折进 details、Prompt 默认 7 行——常用字段一屏放得下，
+   想看完整 Prompt 的人自己拖 textarea（resize:vertical）。 */
+.schedule-modal{display:flex;flex-direction:column;width:min(820px,100%);max-height:calc(100vh - 48px)}
+.schedule-modal .modal-title{flex:0 0 auto}
+.schedule-modal .modal-check,.schedule-modal .modal-error{flex:0 0 auto}
+.schedule-modal .modal-actions{flex:0 0 auto;padding-top:14px;border-top:1px solid var(--border-soft)}
+.schedule-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start;flex:1 1 auto;min-height:0;overflow:auto;padding-right:2px}
+.schedule-form .wide{grid-column:1/-1}
+.schedule-form .modal-section{grid-column:1/-1}
+.schedule-form .modal-field{min-width:0;margin-bottom:11px;gap:6px}
+/* 短字段（时区/次数/会话模式/运行时）：标题与控件放同一行。
+   原来是「标题一行 + 控件一行 + 提示一行」，三个短字段就吃掉三行高度；
+   横排后与既有的 .channel-form 同一形状（固定标签列宽，控件贴右）。 */
+.schedule-form .modal-field.row{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;column-gap:10px;row-gap:4px}
+.schedule-form .modal-field.row>.modal-hint{grid-column:2}
+.schedule-form .modal-field.row>input,.schedule-form .modal-field.row>select{grid-column:2}
+.schedule-form .modal-field input,.schedule-form .modal-field select{padding:9px 11px}
+.schedule-prompt-input{min-height:120px;resize:vertical}
+@media(max-width:720px){.schedule-form{grid-template-columns:1fr}.schedule-form .wide,.schedule-form .modal-section{grid-column:auto}}
+.modal-check{display:flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--text-secondary);font-size: var(--fs-md)}
+.modal-check input{width:auto}
+.modal-hint{display:block;margin-top:4px;color:var(--text-muted);font-size: var(--fs-xs);font-weight:400}
+.cron-presets{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 12px}
+.cron-preset{padding:5px 10px;border:1px solid var(--border-input);border-radius:999px;background:var(--surface-2);color:var(--text-secondary);font-size: var(--fs-xs);cursor:pointer}
+.cron-preset:hover{background:var(--surface-4);color:var(--text)}
+.cron-preset.active{border-color:var(--link-bright);background:var(--link-soft);color:var(--link)}
+.cron-help-wrap{margin:0 0 6px}
+.cron-help-wrap>summary{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);font-size: var(--fs-xs);font-weight:600;cursor:pointer;list-style:none}
+.cron-help-wrap>summary::-webkit-details-marker{display:none}
+.cron-help-wrap>summary::before{content:"▸";font-size:10px;line-height:1;transition:transform .12s}
+.cron-help-wrap[open]>summary::before{transform:rotate(90deg)}
+.cron-help-wrap>summary:hover{color:var(--text-secondary)}
+.cron-help-wrap[open]>summary{margin-bottom:6px}
+.schedule-form .modal-section{margin-top:12px}
+.cron-help{color:var(--text-secondary);font-size: var(--fs-xs);line-height:1.7}
+.cron-help code{padding:1px 5px;border-radius:4px;background:var(--chip-bg);color:var(--text-secondary);font: var(--fs-xs) ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* --- Channels（设置页：把 Agent 接到外部 IM） -------------------------------
+   卡片里一行一个渠道（与 .setting-row 同族），新增/编辑走弹窗。 */
+.channel-row{display:flex;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border-soft)}
+.channel-row:last-child{border-bottom:0}
+.channel-row.disabled .channel-main{opacity:.55}
+.channel-icon{display:grid;width:32px;height:32px;flex:0 0 32px;place-items:center;border-radius:9px;background:var(--surface-4);color:var(--text-secondary)}
+.channel-main{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.channel-head{display:flex;align-items:center;gap:8px;min-width:0}
+.channel-head .status-dot{flex:0 0 auto}
+.channel-head strong{font-size: var(--fs-md);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.channel-main p{margin:0;color:var(--text-secondary);font-size: var(--fs-xs);line-height:1.5;overflow-wrap:anywhere}
+.channel-warning{margin-top:2px;padding:7px 9px;border:1px solid var(--warn-soft-border,var(--line));border-radius:8px;background:var(--warn-soft,var(--surface-2));color:var(--warn,var(--muted));font-size: var(--fs-xs);line-height:1.5;word-break:break-word}
+.channel-error{margin-top:2px;padding:7px 9px;border:1px solid var(--bad-soft-border);border-radius:8px;background:var(--bad-soft);color:var(--bad);font-size: var(--fs-xs);line-height:1.5;word-break:break-word}
+.channel-actions{display:flex;flex:0 0 auto;align-items:center;gap:8px}
+.channel-actions .secondary{padding:7px 11px;font-size: var(--fs-sm)}
+.channel-toolbar{display:flex;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--border-soft)}
+/* 空态也按正文写：标题 13px/600，说明 13px 次级色，与行标题同尺（原来说明只有 11px）。 */
+.channel-empty{padding:20px 18px;color:var(--text-secondary);font-size: var(--fs-md);line-height:1.75}
+.channel-empty p{margin:0}
+.channel-empty p:first-child{color:var(--text);font-weight:600}
+.channel-empty p+p{margin-top:7px;color:var(--text-secondary);font-size: var(--fs-md);max-width:80ch}
+.channel-modal{display:flex;flex-direction:column;width:min(680px,100%);max-height:calc(100vh - 48px);padding:20px 24px}
+.channel-modal .modal-title{flex:0 0 auto;margin-bottom:12px}
+/* 字段多：整页竖向排不下，所以标签与控件同排。两列网格只给「准入」这类短字段用，
+   弹窗再矮也只是表单区滚动，标题与底部按钮始终可见。 */
+.channel-form{--channel-label:108px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:0 18px;flex:1;min-height:0;overflow:auto;padding-right:4px}
+.channel-form .wide{grid-column:1/-1}
+/* 标签与输入框同一行：label 作左列、控件作右列。字段多，竖排 label 会把弹窗撑得比窗口还高，
+   Windows 上还没滚到底就先看到截断。hint 固定落回控件这一列，跟在输入框下面。
+   整行字段与半行字段共用同一列宽：否则白名单这类整行输入的左边缘会比上面的下拉框
+   缩进一大截，看起来像错位。 */
+.channel-form .modal-field{display:grid;grid-template-columns:var(--channel-label) minmax(0,1fr);align-items:center;column-gap:14px;row-gap:4px;min-width:0;margin-bottom:7px;color:var(--text-secondary);font-size: var(--fs-sm);font-weight:600;line-height:1.5}
+.channel-form .modal-field>input,.channel-form .modal-field>select{grid-column:2;min-width:0}
+.channel-form .modal-field input,.channel-form .modal-field select{padding:8px 12px}
+.channel-form .modal-inline{grid-column:2}
+.channel-form .modal-check{grid-column:1/-1;margin:2px 0 13px}
+.channel-form .modal-section{grid-column:1/-1;margin:10px 0 8px}
+.channel-form .modal-error{grid-column:1/-1}
+.channel-form .modal-hint,.channel-form .channel-qr-note{grid-column:2;margin-top:0;line-height:1.5;text-wrap:balance}
+.channel-form .modal-hint.wide{grid-column:1/-1}
+.channel-form .modal-field>button{grid-column:2;justify-self:start}
+.channel-modal .modal-actions{flex:0 0 auto;padding-top:14px;border-top:1px solid var(--border-soft)}
+/* 窄屏折成一列。必须写在本文件 .channel-form 定义**之后**：媒体查询不加特异性，
+   写在前面会被后面的 grid-template-columns:1fr 1fr 覆盖（曾经就是如此，700px 下还是两列）。 */
+@media(max-width:720px){.channel-form{grid-template-columns:1fr}}
+/* 扫码连接：把「扫码」做进输入框右侧，而不是另起一颗并排按钮——两者高度、圆角、边框必须是一体的，
+   否则 AppID 这一行在 Windows 上会比别的字段高出一截、按钮还压着输入框边。 */
+.channel-form .modal-inline{display:flex;align-items:stretch;gap:0;padding:0;border:1px solid var(--border-input);border-radius:10px;background:var(--surface-2);overflow:hidden;transition:border-color .12s,box-shadow .12s,background .12s}
+.channel-form .modal-inline:focus-within{border-color:var(--border-strong);background:var(--surface);box-shadow:0 0 0 3px var(--ring)}
+.channel-form .modal-inline input{flex:1;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.channel-form .modal-inline input:focus{border:0;background:transparent;box-shadow:none}
+.channel-form .modal-inline button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:0 15px;border:0;border-left:1px solid var(--border);border-radius:0;background:var(--surface-3);color:var(--text-secondary);font-size: var(--fs-sm);font-weight:600;white-space:nowrap;transition:background .12s,color .12s}
+.channel-form .modal-inline button:hover{background:var(--surface-5);color:var(--text)}
+.channel-qr-note{padding:9px 11px;border:1px dashed var(--border-strong);border-radius:10px;background:var(--surface-2);color:var(--text-secondary);font-size: var(--fs-sm);font-weight:400}
+.qr-modal{width:min(420px,100%)}
+.qr-body{display:grid;gap:12px;justify-items:center;text-align:center}
+.qr-code{display:grid;place-items:center;width:220px;height:220px;border:1px solid var(--border-soft);border-radius:14px;background:#fff}/* 二维码必须白底：暗色下模块是深色，换底就扫不出来 */
+.qr-code svg{display:block}
+.qr-waiting{color:var(--text-muted);font-size: var(--fs-sm)}
+.modal-section{margin:18px 0 12px;padding-top:14px;border-top:1px solid var(--border-soft);color:var(--text-secondary);font-size: var(--fs-xs);font-weight:700;letter-spacing:.08em}
+/* 总闸开关：常规态不动；开启/停用直接读写渠道的 enabled */
+.switch{position:relative;width:38px;height:22px;flex:0 0 38px;padding:0;border:1px solid var(--border);border-radius:999px;background:var(--chip-bg);transition:.18s ease}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.18s ease}
+.switch.on{border-color:var(--ok-bright);background:var(--ok-bright)}
+.switch.on::after{transform:translateX(16px)}
+.switch:disabled{opacity:.5;cursor:default}
+.channel-remove{color:var(--bad)}
+.channel-remove:hover{background:var(--danger-soft);color:var(--bad)}
+/* 概览「记忆」tab：L1/L2 注入层与条目列表。正文区限高滚动，避免长记忆把页面撑开。 */
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size: var(--fs-md)}
+.memory-view{display:flex;flex-direction:column;gap:14px}
+.memory-body{max-height:42vh;overflow:auto;padding:14px 17px}
+/* 概览「MCP」tab：服务器卡片里已停用的条目淡出；配置错误单独一块列出，不与正常卡片混排。 */
+.mcp-off{opacity:.55}
+.mcp-errors{margin-top:12px;padding-bottom:14px}
+.mcp-errors .skill-list{margin:0;padding:12px 17px;list-style:none;display:flex;flex-direction:column;gap:6px;font-size: var(--fs-sm)}
+
+/* 「运行中」标记：tab 栏 / 首页卡片 / 工作区头部共用。一个会呼吸的绿点 + 文案。 */
+.run-dot{width:7px;height:7px;flex:0 0 auto;border-radius:999px;background:var(--ok-bright);box-shadow:0 0 0 3px var(--ok-ring);animation:run-pulse 1.4s ease-in-out infinite}
+.run-badge{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-size: var(--fs-xs);font-weight:600;vertical-align:middle;white-space:nowrap}
+/* 后台任务的绿色小点：位置在输入框上方（见 jobs/jobs.css 的 .jobs-strip）。 */
+.job-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor}
+.agent-head-status{display:flex;align-items:center;gap:8px}
+@keyframes run-pulse{0%,100%{opacity:1;box-shadow:0 0 0 3px var(--ok-ring)}50%{opacity:.55;box-shadow:0 0 0 5px var(--ok-ring-soft)}}
+
+/* 「继承」弹窗：资产用一行胶囊标签，保持轻量。 */
+.fork-modal{width:min(460px,100%)}
+.fork-assets-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.link-button{padding:0;border:0;background:none;color:var(--link);font:inherit;font-size: var(--fs-xs);font-weight:600;cursor:pointer}
+.link-button:hover{text-decoration:underline}
+.fork-assets{display:flex;flex-wrap:wrap;gap:8px}
+.fork-asset{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border:1px solid var(--border-input);border-radius:999px;background:var(--surface-2);color:var(--text-secondary);font-size: var(--fs-sm);font-weight:600;cursor:pointer;transition:border-color .12s,background .12s,color .12s}
+.fork-asset:hover{border-color:var(--border-strong)}
+.fork-asset.on{border-color:var(--link);background:var(--link);color:var(--accent-fg)}
+.fork-note{margin:0;color:var(--text-muted);font-size: var(--fs-xs);line-height:1.5}
+
+/* --- 外观：顶栏上的皮肤下拉 ------------------------------------------------
+   「色点预览 + 名字」一格宽的下拉，名字永远看得见（三枚按钮的版本在窄屏要靠 media query
+   把名字藏掉，藏完只剩三个看不出差别的色点）。
+   swatch 用各皮肤的字面色 —— 预览必须独立于当前皮肤，所以这里**刻意**写死，
+   不引用令牌（引用令牌就会跟着当前皮肤变）。 */
+.skin-switch{position:relative;display:inline-flex}
+/* 触发键是与左边那枚齿轮配套的**图标键**：无名字、无底、无框，见 styles.css 顶部的 tab 栏注释。
+   原先那枚「三色块 + 名字 + 箭头」的药丸跟旁边的页签长得一样，会被当成又一页；现在把「是哪套」
+   交给菜单里打钩的那一行，按钮本身只留一个调色板符号。 */
+.skin-trigger{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-muted);cursor:pointer;transition:background .12s,color .12s}
+.skin-trigger:hover:not(:disabled){background:var(--surface-hover);color:var(--text)}
+.skin-trigger:focus-visible{outline:0;box-shadow:0 0 0 3px var(--ring);color:var(--text)}
+.skin-trigger[aria-expanded=true]{background:var(--surface);color:var(--text)}
+.skin-trigger:disabled{opacity:.6;cursor:default}
+.skin-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;min-width:238px;padding:6px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.16);animation:skin-pop .12s ease-out}
+@keyframes skin-pop{from{opacity:0;transform:translateY(-4px)}}
+.skin-menu-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 10px 8px;color:var(--text-muted);font-size: var(--fs-xs);font-weight:700;letter-spacing:.12em}
+.skin-menu-title span{font-size: var(--fs-xs);font-weight:500;letter-spacing:0}
+.skin-option{display:flex;width:100%;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:10px;background:none;color:var(--text);text-align:left;cursor:pointer}
+.skin-option:hover{background:var(--surface-4)}
+.skin-option.is-active{background:var(--surface-3)}
+.skin-option-text{display:grid;gap:2px;flex:1;min-width:0}
+.skin-option-text strong{font-size: var(--fs-sm);font-weight:600}
+.skin-option-text small{color:var(--text-muted);font-size: var(--fs-xs);line-height:1.4}
+.skin-check{flex:0 0 auto;color:var(--link)}
+.skin-swatch{display:flex;flex:0 0 auto;gap:3px}
+.skin-swatch i{width:11px;height:11px;border-radius:3px;border:1px solid var(--hairline)}
+.skin-swatch-warm i:nth-child(1){background:var(--bg)}.skin-swatch-warm i:nth-child(2){background:#fff}.skin-swatch-warm i:nth-child(3){background:var(--accent)}
+.skin-swatch-dark i:nth-child(1){background:#14161b}.skin-swatch-dark i:nth-child(2){background:#1c1f26}.skin-swatch-dark i:nth-child(3){background:#6b9bff}
+.skin-swatch-indigo i:nth-child(1){background:#f3f4fb}.skin-swatch-indigo i:nth-child(2){background:#fff}.skin-swatch-indigo i:nth-child(3){background:#3f56c9}
+.skin-swatch-coral i:nth-child(1){background:#fbf7f4}.skin-swatch-coral i:nth-child(2){background:#fdfbf9}.skin-swatch-coral i:nth-child(3){background:#C2410C}
+.skin-swatch-violet i:nth-child(1){background:#f5f4fb}.skin-swatch-violet i:nth-child(2){background:#faf9fd}.skin-swatch-violet i:nth-child(3){background:#5B4AE0}
+.skin-swatch-teal i:nth-child(1){background:#f4fbfa}.skin-swatch-teal i:nth-child(2){background:#f9fdfc}.skin-swatch-teal i:nth-child(3){background:#0D6B63}
+.skin-swatch-magenta i:nth-child(1){background:#fbf4f8}.skin-swatch-magenta i:nth-child(2){background:#fdf9fb}.skin-swatch-magenta i:nth-child(3){background:#A81E6B}
+.skin-swatch-midnight i:nth-child(1){background:#0f0e1b}.skin-swatch-midnight i:nth-child(2){background:#151424}.skin-swatch-midnight i:nth-child(3){background:#8b7dff}
+/* 顶部提示条：所有「该告知、但不该打断操作」的提示都挂这里（当前就是没有 git，见 notices.ts）。
+   每条都带 ✗（关过就跨重启记住；升级只在这里说一句「新版本 X」+「查看」，按钮都留在设置页）；高度写死 38px/条，外壳用 `--notice-h` 把下面的区域减掉，
+   免得整体多出滚动条。 */
+.notice-stack{flex:0 0 auto}
+/* 一行排满：语气竖条 / 标题 / 正文（吃掉剩余宽度并省略） / 动作 / ✗。
+   正文必须 flex:1 + min-width:0，否则它会按整句宽度撑开、把动作按钮挤出 38px 的行高外。 */
+.notice{display:flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 12px;overflow:hidden;background:var(--warn-soft);border-bottom:1px solid var(--warn-soft-border);color:var(--warn);font-size: var(--fs-sm)}
+.notice.info{background:var(--notice-soft);border-bottom-color:var(--notice-border);color:var(--text)}
+.notice::before{content:"";flex:0 0 auto;width:3px;height:15px;border-radius:2px;background:currentColor;opacity:.5}
+.notice.info::before{background:var(--link);opacity:.7}
+.notice strong{flex:0 0 auto;font-weight:600;letter-spacing:.01em}
+.notice-text{flex:1 1 auto;min-width:0;color:var(--text-secondary);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.notice-action{flex:0 0 auto;padding:2px 11px;border:1px solid var(--border-input);border-radius:999px;background:var(--surface-2);color:var(--text);font-size: var(--fs-sm);font-weight:600;line-height:18px;cursor:pointer;text-decoration:none}
+.notice.warn .notice-action{border-color:var(--warn-soft-border);color:var(--warn)}
+.notice-action:hover{background:var(--surface-3)}
+.notice-close{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--text-muted);cursor:pointer}
+.notice-close:hover{background:var(--surface-3);color:var(--text)}
+.app-shell .workspace-shell,.app-shell .home-shell,.app-shell .sidebar{height:calc(100vh - 46px - var(--notice-h,0px))}
+
+/* 会话导出弹窗：格式/范围/附件三组选择，尺寸与 confirm-modal 同一族。 */
+.export-modal{width:min(520px,100%)}
+.export-group{display:grid;gap:8px;margin-bottom:16px}
+.export-label{color:var(--text-secondary);font-size: var(--fs-xs);font-weight:600}
+.export-option{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);cursor:pointer}
+.export-option:has(input:checked){border-color:var(--border-strong);background:var(--surface)}
+.export-option input{margin:3px 0 0;accent-color:var(--accent)}
+.export-option span{display:grid;gap:2px;font-size: var(--fs-md)}
+.export-option em{color:var(--text-secondary);font-size: var(--fs-xs);font-style:normal;line-height:1.5}
+.export-ranges{display:flex;flex-wrap:wrap;gap:6px}
+.export-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;font-size: var(--fs-sm);cursor:pointer}
+.export-pill:has(input:checked){border-color:var(--border-strong);background:var(--surface-2);font-weight:600}
+.export-pill input{accent-color:var(--accent)}
+.export-custom{display:flex;gap:10px;margin-top:8px}
+.export-custom label{display:grid;gap:5px;flex:1;color:var(--text-secondary);font-size: var(--fs-xs);font-weight:600}
+.export-custom input{width:100%;padding:8px 10px;border:1px solid var(--border-input);border-radius:9px;background:var(--surface-2);color:var(--text);font:inherit;font-size: var(--fs-md)}
+.export-hint{margin:6px 0 0;color:var(--warn);font-size: var(--fs-xs)}
+.export-check{display:flex;gap:9px;align-items:flex-start;margin:2px 0 14px;font-size: var(--fs-md);cursor:pointer}
+.export-check input{margin:3px 0 0;accent-color:var(--accent)}
+.export-check span{display:grid;gap:2px}
+.export-check em{color:var(--text-secondary);font-size: var(--fs-xs);font-style:normal}
+
+/* Agent 身份方块（卡片 / 侧栏 / 工作区头部共用）：族色底 + 预设图标。
+   颜色由 `AgentGlyph` 行内给（要跟卡片上的族色精确一致），这里只管排布与过渡。 */
+.agent-glyph{display:grid;place-items:center;flex:0 0 auto;border:1px solid transparent;transition:background .16s,color .16s,border-color .16s}
+/* --- 形象动效：动的是脸上的部位，不是整只相框在晃 ---------------------------------
+   第一版是整只图标左右摇摆（rotate ±6deg），看着像有人晃相框，不像活着。
+   现在分部位：眼睛眨、耳朵抖、嘴开合、触手/尾巴摆，整只只留一点上下呼吸。
+
+   为什么按类名分组：`classic.tsx` 里每只形象的这几笔都包在 `<g class="mascot-part-*">` 里，
+   CSS 只认这四个类名、不认是哪只动物——以后加形象、换画风，照约定包部位就自动有动效。
+   `transform-box:fill-box` 让百分比原点落在**这一笔自己的外框**上：耳朵才会绕耳根转，
+   而不是绕整张画布转（缺了它耳朵会飞出画面）。 */
+.mascot-part{transform-box:fill-box;transform-origin:50% 50%}
+.mascot-part-ear{transform-origin:50% 100%}
+.mascot-part-mouth{transform-origin:50% 40%}
+.mascot-part-limb{transform-origin:50% 15%}
+
+/* 眨眼：大部分时间睁着，眨的瞬间压成一条线。压扁而不是变透明——眼睛闭上时是有形的一笔。
+   顺带一点点左右打量（±.3px）：只眨眼会显得像机器在滴答，加漂移才像"在看东西"。 */
+@keyframes mascot-blink{
+  0%,82%,100%{transform:translateX(0) scaleY(1)}
+  30%{transform:translateX(.3px) scaleY(1)}
+  55%{transform:translateX(-.3px) scaleY(1)}
+  86%,90%{transform:scaleY(.06)}
+}
+
+/* 耳朵抖：第二只耳朵反向，两只同向会看成“头歪了”。幅度给足，24px 下要看得见。 */
+@keyframes mascot-ear-flick{0%,45%,100%{transform:rotate(0)}55%{transform:rotate(-16deg)}68%{transform:rotate(10deg)}80%{transform:rotate(-4deg)}}
+@keyframes mascot-ear-flick-mirror{0%,45%,100%{transform:rotate(0)}55%{transform:rotate(16deg)}68%{transform:rotate(-10deg)}80%{transform:rotate(4deg)}}
+
+/* 嘴动：像在说话——先收一点再张开一点。 */
+@keyframes mascot-mouth-talk{0%,100%{transform:scaleY(1)}35%{transform:scaleY(.4)}62%{transform:scaleY(1.25)}}
+
+/* 触手/尾巴/鳍/翅膀：极轻的摆动，绕根部。 */
+@keyframes mascot-limb-wave{0%,100%{transform:rotate(-4.5deg)}50%{transform:rotate(4.5deg)}}
+
+/* 整只的呼吸：只上下浮动 1px，不旋转——转起来就是“晃相框”。 */
+@keyframes mascot-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.1px)}}
+
+/* 运行中：整只轻轻呼吸，脸上各部位按自己的节奏动。
+   只动图标（`.mascot-busy` 挂在 svg 上），方块本身不动——方块一动会跟侧栏其他元素错位。
+   各部位周期互不成倍数（3.6 / 2.7 / 1.5 / 2.2），避免同步成机械循环。 */
+.agent-glyph .mascot-busy,.tile-avatar .mascot-busy,.tile-mascot .mascot-busy{animation:mascot-breathe 2.6s ease-in-out infinite;transform-origin:50% 50%}
+.mascot-busy .mascot-part-eye{animation:mascot-blink 2.8s ease-in-out infinite}
+.mascot-busy .mascot-part-ear{animation:mascot-ear-flick 2.4s ease-in-out infinite}
+.mascot-busy .mascot-part-ear ~ .mascot-part-ear{animation-name:mascot-ear-flick-mirror}
+.mascot-busy .mascot-part-mouth{animation:mascot-mouth-talk 1.6s ease-in-out infinite}
+.mascot-busy .mascot-part-limb{animation:mascot-limb-wave 2.2s ease-in-out infinite}
+
+/* 少动不等于没反馈：关掉动画时留一点透明度差异，用户不会以为“没在跑”。 */
+@media (prefers-reduced-motion:reduce){
+  .agent-glyph .mascot-busy,.tile-avatar .mascot-busy,.tile-mascot .mascot-busy{animation:none;opacity:.7}
+  .mascot-busy .mascot-part{animation:none}
+}
+.workspace-heading{display:flex;align-items:center;gap:11px;min-width:0}
+.workspace-heading h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 错误条可关：.error-banner 是失败报错的落地处，一条报错不该占着屏幕直到下一次操作。
+   结构由 components/shared.tsx 的 ErrorBanner 给（正文 + 可选 ✗）。 */
+.error-banner{display:flex;align-items:flex-start;gap:8px}
+.error-banner-text{flex:1 1 auto;min-width:0;white-space:pre-wrap;word-break:break-word}
+.error-banner-close{flex:0 0 auto;display:grid;place-items:center;width:20px;height:20px;margin:-2px -4px 0 0;border:0;border-radius:6px;background:transparent;color:inherit;opacity:.7;cursor:pointer}
+.error-banner-close:hover{background:var(--bad-soft-border);opacity:1}
+
+/* 整页型页面（平台设置）左上角的「返回上一页」。
+   为什么必须显式给一个：平台设置渲染时侧栏与工作区都不在，页签是唯一的退路，而「点页签切走」
+   是**导航**不是**返回**——用户刚才在看的那条会话得自己找回来（issue #27）。
+   形态上刻意轻：一行文字 + 小箭头、贴在页面标题上方，不抢标题的视觉。 */
+.page-back{display:inline-flex;align-items:center;gap:5px;margin:0 0 10px;padding:5px 9px 5px 7px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text-secondary);font:inherit;font-size:var(--fs-sm);cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.page-back:hover{background:var(--surface-hover);color:var(--text);border-color:var(--border-strong)}
+.page-back:focus-visible{outline:none;box-shadow:0 0 0 2px var(--link-ring-strong)}
+
+/* 报错的「技术详情」：正文是给人读的，原文默认收起——它是排障材料，不是等结果的人该先看到的东西。
+   收起时不占版面；展开后限高，长堆栈也不会把错误气泡撑成一屏。 */
+.error-detail{margin-top:7px;font-size:var(--fs-xs)}
+.error-detail summary{cursor:pointer;color:var(--text-secondary);user-select:none}
+.error-detail summary:hover{color:var(--text)}
+.error-detail pre{margin:6px 0 0;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--fs-xs);line-height:1.5;color:var(--text-secondary);opacity:.9}
