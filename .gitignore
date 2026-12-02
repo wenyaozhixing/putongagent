@@ -30,16 +30,17 @@ vendor/
 
 # hub 本地运行数据（sqlite 库与上传缓存），只在开发机出现，不进 git
 **/.data/
-dist/
-node_modules/
-common/ui/node_modules/
-common/ui/dist/
-.run/
-release/
-vendor/
-agents/
-dsh/
-sessions/
-runtime/
+# --- community edition additions ---
+/dist/
+/node_modules/
+/common/ui/node_modules/
+/common/ui/dist/
+/.run/
+/release/
+/vendor/
+/agents/
+/dsh/
+/sessions/
+/runtime/
 *.log
 __pycache__/
