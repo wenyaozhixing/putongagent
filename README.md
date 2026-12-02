@@ -1,12 +1,39 @@
 <div align="center">
+  <img src="docs/assets/logo.svg" alt="PutongAgent" width="120" height="120">
 
-# PutongAgent
+  # PutongAgent
 
-### File-first Agent engineering architecture
+  **用目录、文件与 Git 构建可执行、可进化、多 Agent 协作的平台。**
 
-**目录 + 文件 + Git，构建可执行、可进化、多 Agent 协作的平台。**
+  [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+  [![Node](https://img.shields.io/badge/node-%E2%89%A522.19-brightgreen.svg)](https://nodejs.org)
+  [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](#运行与端口)
+  [![Tests](https://img.shields.io/badge/tests-2790%20passing-brightgreen.svg)](#开发)
 
 </div>
+
+---
+
+## 这是什么
+
+每个 Agent 就是一个文件夹，它的全部能力都写在文件里：`agent.md` 定义它是谁，`skills/` 是它会什么，
+`knowledge/` 是它知道什么，`workflows/` 是它怎么做，`memory/` 是它记住了什么。
+
+平台只做四件事：**跑起来、能对话、能调度工作流、能用 Git 记录与回滚**。没有数据库、没有独立服务、
+没有平台级的"进化状态机"——**进化就是 Agent 改自己的文件**。
+
+**适合谁**：想要一套本地优先、可审计、可版本控制的 Agent 工程方案的人；数据默认只在你自己机器上。
+
+**不适合谁**：想要开箱即用的 SaaS、想托管的团队。这是本地部署的 Web 应用。
+
+## 特性
+
+- **File-first**：文件系统是唯一事实来源，Git 就是版本、历史与回滚
+- **Agent 即目录**：新建一个 Agent = 新建一个目录，随包带走、随手 fork
+- **多 Runtime**：pi-sdk / opencode / codex / claude / dsh 均可接入，换模型不改资产
+- **工作流可验收**：每个 Unit 有明确的 Gate，通过才进下一步
+- **本地优先**：默认只监听本机，数据不出机器，没有遥测
+- **三端一致**：Linux / macOS / Windows 同一套代码，OS 差异只出现在 `platforms/`
 
 ---
 
@@ -85,9 +112,9 @@ PutongAgent/
 ├── meta-agent/                # 元 Agent：agent.md + skills/ + knowledge/ + workflows/
 ├── agents/                    # 用户创建的 Agent（各自独立 git 仓库，被 .gitignore 排除）
 │
-├── docs/
-├── runtime/                   # Runtime 运行时数据（session / model-connections，不进 git）
-├── CLAUDE.md
+├── docs/                      # 设计与研究文档
+├── common/brand/              # 品牌图标唯一源（安装包 / 托盘 / 官网都由它生成）
+├── runtime/                   # 运行时数据（session / model-connections，不进 git）
 ├── package.json
 └── tsconfig.json
 ```
@@ -163,12 +190,12 @@ common/scripts/server.sh start   # POSIX 薄壳：api 交给 server.mjs，只额
 
 ## 这个构建与原版的差别
 
-本仓是**社区版**：不含支付层。与商业版相比少了这些（都在 `docs/详细设计/33-钱包与交易闭环设计.md`、
-`28-Agent市场接入设计.md` 有设计记录，代码不在本仓）：
+本仓是**社区版**：市场功能完整，但**不含支付层**。与商业版相比少了这些（设计记录见
+`docs/详细设计/33-钱包与交易闭环设计.md`、`28-Agent市场接入设计.md`，实现代码不在本仓）：
 
-- 微信支付 / 支付宝下单、订单查询与回调（`hub/hub/pay_*.py`、`api_order.py`）
-- 钱包、退款、提现与作者收益结算（服务端 `hub/hub/wallet/`、客户端 `common/engine/market/pay.ts` 与 `common/server/routes/market-pay.ts`）
-- 购买入口与二维码弹窗（`common/ui/src/views/market-pay.tsx`）
+- 微信支付 / 支付宝下单、订单查询与回调
+- 钱包、退款、提现与作者收益结算（客户端 `common/engine/market/pay.ts`、服务端 `common/server/routes/market-pay.ts`）
+- 购买入口与二维码弹窗
 
 市场其余能力完整保留：浏览、搜索、安装、更新、上架投稿、审核。付费商品仍会出现在列表里（如实标注价格），
 但安装时服务端返回 `402 payment_required`——「有付费商品但这个构建不收钱」是如实表达，不假装它们免费。
