@@ -533,7 +533,7 @@
 
 /* Agent 身份方块（卡片 / 侧栏 / 工作区头部共用）：族色底 + 预设图标。
    颜色由 `AgentGlyph` 行内给（要跟卡片上的族色精确一致），这里只管排布与过渡。 */
-.agent-glyph{display:grid;place-items:center;flex:0 0 auto;border:1px solid transparent;transition:background .16s,color .16s,border-color .16s}
+.agent-glyph{display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--glyph-border, transparent);background:var(--glyph-bg, transparent);color:var(--glyph-fg, inherit);transition:background .16s,color .16s,border-color .16s}
 /* --- 形象动效：动的是脸上的部位，不是整只相框在晃 ---------------------------------
    第一版是整只图标左右摇摆（rotate ±6deg），看着像有人晃相框，不像活着。
    现在分部位：眼睛眨、耳朵抖、嘴开合、触手/尾巴摆，整只只留一点上下呼吸。

@@ -369,14 +369,14 @@
   transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-/* 族色微光：只到左上角、淡到接近白底——只给「这一格属于哪一族」的余光，不当色卡用。 */
+/* 族色对角带：从左上角淡到右下角——只给「这一格属于哪一族」的余光，不当色卡用。 */
 .market-card::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
   border-radius: inherit;
-  background: radial-gradient(64% 56% at 0% 0%, var(--tile-glow, transparent), transparent 70%);
+  background: linear-gradient(135deg, var(--tile-glow, transparent) 0%, var(--tile-glow-deep, transparent) 34%, transparent 78%);
   pointer-events: none;
 }
 
@@ -433,7 +433,8 @@
   height: 36px;
   border: 1px solid var(--tile-ring, var(--border));
   border-radius: 10px;
-  background: var(--tile-tint, var(--surface-5));
+  /* 与卡面同方向：左上深一点、右下回到族色淡底，小方块上也看得出这一格属于哪一族。 */
+  background: linear-gradient(135deg, var(--tile-band, transparent) 0%, var(--tile-band-deep, transparent) 42%, var(--tile-tint, var(--surface-5)) 92%);
   color: var(--tile-ink, var(--text-secondary));
   transition: background 0.16s, color 0.16s, border-color 0.16s;
 }

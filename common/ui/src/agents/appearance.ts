@@ -63,7 +63,13 @@ export function tintForName(name: string): AgentTint {
   return AGENT_TINTS[hash % AGENT_TINTS.length];
 }
 
-/** CSS 变量：描边 / 微光的透明度直接拼进 hex（#RRGGBBAA），省掉 color-mix —— 老一点的 Chromium 也认。 */
-export function tintVars(tint: AgentTint): { background: string; accent: string; ink: string; ring: string; glow: string } {
-  return { background: tint.tint, accent: tint.tint, ink: tint.ink, ring: `${tint.ink}2e`, glow: `${tint.ink}17` };
+/** CSS 变量：描边 / 淡色带的透明度直接拼进 hex（#RRGGBBAA），省掉 color-mix —— 老一点的 Chromium 也认。 */
+export function tintVars(tint: AgentTint): { background: string; accent: string; ink: string; ring: string; glow: string; glowDeep: string; tintBand: string; tintBandDeep: string } {
+  // `glow`/`glowDeep` 是整张卡的对角淡色带（左上最重 → 右下消失），1/3 处留一个过渡站，
+  // 直接淡到 0 会在卡片中段出现一条硬边。`tintBand`/`tintBandDeep` 同一方向用在小图标上（同调更轻）。
+  return {
+    background: tint.tint, accent: tint.tint, ink: tint.ink, ring: `${tint.ink}2e`,
+    glow: `${tint.ink}29`, glowDeep: `${tint.ink}12`,
+    tintBand: `${tint.ink}1a`, tintBandDeep: `${tint.ink}0a`,
+  };
 }

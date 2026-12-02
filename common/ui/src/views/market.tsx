@@ -47,7 +47,7 @@ const GLYPHS = [Bot, Code, PenLine, Wrench, Sparkles, MessageSquare];
 
 function tintStyle(seed: string): CSSProperties {
   const tint = tintVars(tintForName(seed));
-  return { "--tile-tint": tint.background, "--tile-accent": tint.accent, "--tile-ink": tint.ink, "--tile-ring": tint.ring, "--tile-glow": tint.glow } as CSSProperties;
+  return { "--tile-tint": tint.background, "--tile-accent": tint.accent, "--tile-ink": tint.ink, "--tile-ring": tint.ring, "--tile-glow": tint.glow, "--tile-glow-deep": tint.glowDeep, "--tile-band": tint.tintBand, "--tile-band-deep": tint.tintBandDeep } as CSSProperties;
 }
 
 function glyphFor(seed: string) {

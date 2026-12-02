@@ -67,7 +67,7 @@ export function AgentCard({ agent, title, background, mascot, placement, color, 
       className={`tile ${isMeta ? "system" : ""}${menuOpen ? " menu-open" : ""}${running ? " is-running" : ""}`}
       role="button"
       tabIndex={0}
-      style={{ "--tile-tint": tint.background, "--tile-accent": tint.accent, "--tile-ink": tint.ink, "--tile-ring": tint.ring, "--tile-glow": tint.glow } as CSSProperties}
+      style={{ "--tile-tint": tint.background, "--tile-accent": tint.accent, "--tile-ink": tint.ink, "--tile-ring": tint.ring, "--tile-glow": tint.glow, "--tile-glow-deep": tint.glowDeep, "--tile-band": tint.tintBand, "--tile-band-deep": tint.tintBandDeep } as CSSProperties}
       onClick={onOpen}
       onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpen(); } }}
     >
@@ -77,7 +77,7 @@ export function AgentCard({ agent, title, background, mascot, placement, color, 
       <div className="tile-head">
         {/* 形象与侧栏、工作区头部共用同一个解析器：卡片上看到的，就是点进去看到的那个。
             落点 `card` 时方块不画：同一只形象已经在卡面上了，再画一个空色块只会像"没加载完"。 */}
-        {shape.placement === "icon" && <AgentGlyph className="tile-avatar" name={agent.name} mascot={mascot} color={color} size={36} iconClassName={running ? "mascot-busy" : ""} />}
+        {shape.placement === "icon" && <AgentGlyph className="tile-avatar" name={agent.name} mascot={mascot} color={color} size={36} band iconClassName={running ? "mascot-busy" : ""} />}
         <div className="tile-name" title={agent.name === title ? agent.name : `${title}（${agent.name}）`}>{title}</div>
       </div>
       <div className="tile-body">
