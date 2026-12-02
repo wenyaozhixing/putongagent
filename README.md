@@ -120,9 +120,12 @@ Gate  → 验收
 
 ## 开发
 
+界面是独立包（根目录没有 workspaces），**两边都要装**：
+
 ```bash
-npm install
-npm test
+bash common/scripts/install.sh    # 一次装根 + common/ui
+npm run typecheck && npm test     # 类型检查 + 全量用例
+npm run build                     # tsc + 界面构建，产物在 dist/ 与 common/ui/dist/
 ```
 
 ## 运行与端口
@@ -153,6 +156,11 @@ common/scripts/server.sh start   # POSIX 薄壳：api 交给 server.mjs，只额
 
 ## 许可证
 
+```
+Required Notice: Copyright (c) 2026 西安文鳐知行科技有限公司 (PutongAgent contributors).
+Commercial use requires a separate commercial license — contact wenyaozhixing@qq.com.
+```
+
 [PolyForm Noncommercial 1.0.0](LICENSE)：**个人与非商业用途可自由使用、修改、分发**（包括自建、自改、分享给朋友）；
 **商业用途需要单独授权**（寄信 `wenyaozhixing@qq.com`）。商业版由西安文鳐知行科技有限公司提供。
 
@@ -162,7 +170,7 @@ common/scripts/server.sh start   # POSIX 薄壳：api 交给 server.mjs，只额
 `28-Agent市场接入设计.md` 有设计记录，代码不在本仓）：
 
 - 微信支付 / 支付宝下单、订单查询与回调（`hub/hub/pay_*.py`、`api_order.py`）
-- 钱包、退款、提现与作者分成（`hub/hub/wallet/`、`common/engine/market/pay.ts`、`common/server/routes/market-pay.ts`）
+- 钱包、退款、提现与作者收益结算（服务端 `hub/hub/wallet/`、客户端 `common/engine/market/pay.ts` 与 `common/server/routes/market-pay.ts`）
 - 购买入口与二维码弹窗（`common/ui/src/views/market-pay.tsx`）
 
 市场其余能力完整保留：浏览、搜索、安装、更新、上架投稿、审核。付费商品仍会出现在列表里（如实标注价格），

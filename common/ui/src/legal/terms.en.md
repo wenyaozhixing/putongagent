@@ -1,30 +1,36 @@
 ---
 title: End User License Agreement (EULA)
-updated: 2026-10-21
+updated: 2026-12-02
 ---
 
 This End User License Agreement (this "Agreement") is entered into between **Xi'an Venyo Zhixing Technology Co., Ltd.** ("we", "us") and you, regarding the installation and use of the Proto Agent software (the "Software"). By downloading, installing or using the Software, you confirm that you have read, understood and accepted this Agreement. If you do not agree, do not install or use the Software.
 
 ## 1. License Grant
 
-Subject to your compliance with this Agreement, we grant you a free, non-exclusive, non-transferable, non-sublicensable license to:
+The Software is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (full text in `LICENSE`). Subject to that license, you may:
 
-- install and use the Software for personal purposes or internal business purposes of your organization;
-- copy the Software for backup purposes;
+- install, use, copy and modify the Software for **any noncommercial purpose**;
+- create new works based on the Software and distribute the Software or your new works under the same license (together with this Agreement and the `Required Notice` lines);
 - use the Software on devices you own or control, without a limit on the number of devices.
 
-## 2. Closed Source and Restrictions
+**Commercial use requires a separate license**: use for a commercial purpose (including use in your company's commercial business, delivery to customers, or as part of a paid product) is outside this license. Contact us for a commercial license.
 
-The Software is provided in **compiled form only** and does not include source code. Except as expressly permitted by applicable law, you must not:
+## 2. Boundaries of Noncommercial Use
 
-- reverse engineer, decompile, disassemble, or otherwise attempt to derive the source code of the Software;
-- remove, circumvent or modify any copyright, trademark or other proprietary notices or technical limitations;
-- sell, rent, resell, redistribute the Software, or make it available to third parties as a service (except as agreed in this Agreement or a separate commercial agreement);
-- use the Software for unlawful purposes or to infringe the rights of others;
-- use the Software or its output in a manner that may harm us or any third party;
-- export, re-export or otherwise transfer the Software to sanctioned or embargoed countries or regions, or to restricted individuals or entities, or use it for restricted end uses such as weapons, nuclear, chemical or biological weapons, or missiles (see the Export Compliance Statement). You are responsible for ensuring your use complies with the export control and sanctions laws of your jurisdiction.
+"Noncommercial purpose" under PolyForm Noncommercial 1.0.0 means a purpose **without any anticipated commercial application**, including personal study and research, charitable organizations, educational institutions, public research organizations, public health and safety organizations, and environmental organizations. The following are **not** covered:
 
-## 3. Third-Party Components
+- use in the commercial business of you or your organization;
+- delivering the Software (or new works based on it) as part of a paid product or service;
+- running a profit-making business on top of the Software.
+
+Free use is not a waiver of responsibility: you must not remove copyright and license notices, must not use the Software for unlawful purposes, and must ensure your use complies with the export control and sanctions laws of your jurisdiction.
+
+
+## 3. Export Control and Sanctions
+
+You may not export, re-export or otherwise transfer the Software to sanctioned or embargoed countries or regions, to restricted individuals or entities, or use it for restricted end uses such as weapons, nuclear, chemical or biological weapons, or missiles (see the Export Compliance Statement). You are responsible for ensuring your use complies with the export control and sanctions laws of your jurisdiction.
+
+## 4. Third-Party Components
 
 The Software includes third-party open-source components that are governed by their own licenses. See the "Third-Party Licenses" page and the NOTICE file shipped with each release. If, for a given component, its license conflicts with this Agreement, that third-party license prevails.
 

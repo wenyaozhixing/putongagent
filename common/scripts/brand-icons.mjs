@@ -2,10 +2,10 @@
 /**
  * 品牌图标生成器 —— 唯一主图 → 全端产物。
  *
- *   主图        brand/icon.svg            （全彩应用图标：平台 UI、官网、安装包、托盘）
- *   小尺寸图    brand/icon-small.svg      （≤48px 专用：去涟漪、水滴放大、心跳加粗，避免糊成一团）
+ *   主图        common/brand/icon.svg            （全彩应用图标：平台 UI、官网、安装包、托盘）
+ *   小尺寸图    common/brand/icon-small.svg      （≤48px 专用：去涟漪、水滴放大、心跳加粗，避免糊成一团）
  *                                          —— 三方评审结论：16/24px 直接用主图缩小读不出图形
- *   托盘模板图  brand/trayTemplate.svg    （macOS 菜单栏的单色水滴，仅作彩色主图的回退）
+ *   托盘模板图  common/brand/trayTemplate.svg    （macOS 菜单栏的单色水滴，仅作彩色主图的回退）
  *   菜单栏彩图  ← 主图缩尺寸（trayColor.png 32px / @2x 64px，壳里 isTemplate = false）
  *
  *   node common/scripts/brand-icons.mjs                 # 写入仓库各处
@@ -20,7 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
-const BRAND = join(repo, 'brand');
+const BRAND = join(repo, 'common', 'brand');
 
 async function loadSharp() {
   try {
@@ -142,7 +142,7 @@ await put(iconSvg, 180, join(repo, 'common/ui/public/apple-touch-icon.png'));
 copy(join(repo, 'website/public/favicon.svg'), iconSmallSvg);
 await put(iconSvg, 180, join(repo, 'website/public/apple-touch-icon.png'));
 
-console.log(`品牌图标已生成（主图 brand/icon.svg；≤${SMALL_MAX}px 用 brand/icon-small.svg）`);
+console.log(`品牌图标已生成（主图 common/brand/icon.svg；≤${SMALL_MAX}px 用 common/brand/icon-small.svg）`);
 console.log('  common/desktop/resources/{icon.png 1024, icon.ico, icon.icns, tray.ico, trayTemplate.png, trayTemplate@2x.png, trayColor.png, trayColor@2x.png}');
 console.log('  common/ui/public/{favicon.ico, apple-touch-icon.png}');
 console.log('  website/public/{favicon.svg, apple-touch-icon.png}');

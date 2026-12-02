@@ -24,8 +24,8 @@ description: 搜索外部资料或已有知识，为当前 Goal / Plan 补充必
 
 ```bash
 # 平台根 = 含 common/webcli/ 的那一层（源码树或安装目录）
-cd /home/ylb/projects/self-improve-agents && node common/webcli/cli.mjs doctor
-cd /home/ylb/projects/self-improve-agents && node common/webcli/cli.mjs sites    # 1 秒内退出 = 可用
+cd <平台仓库> && node common/webcli/cli.mjs doctor
+cd <平台仓库> && node common/webcli/cli.mjs sites    # 1 秒内退出 = 可用
 ```
 
 两条等价入口：

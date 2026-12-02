@@ -1,7 +1,7 @@
 {
   "_说明": "AI 主导检索（plan）用例：query = 人会怎么问，probes = agent 读 brief 后自己写的探针，expect = 正确文件（命中 top3 算过）。",
   "_根因": "纯词汇检索（find）在『问句用词 ≠ 代码用词』时会漏；这组用例测的是『把翻译这一步交给模型』能收回多少。",
-  "_root": "/home/ylb/Desktop/agents/self-improve-agents",
+  "_root": "<平台仓库>",
   "cases": [
     {
       "id": "job-callback",

@@ -11,7 +11,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-AGENTS = Path('/home/ylb/.local/share/proto-agent/agents')
+AGENTS = Path('<数据根>/agents')
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/proto-daily-scan.md')
 HOURS = int(sys.argv[2]) if len(sys.argv) > 2 else 24
 CUTOFF = time.time() - HOURS * 3600

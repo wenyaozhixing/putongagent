@@ -117,7 +117,7 @@ export async function writeNotices(payloadDir, opts = {}) {
   push("Proto Agent — Third-Party Notices (NOTICE)");
   push("==========================================");
   push();
-  push("Proto Agent 的**自有代码为闭源**，不授予任何许可。");
+  push("PutongAgent 的自有代码以 **PolyForm Noncommercial License 1.0.0** 授权（非商业使用，商业需另行授权）。");
   push("本文件按各第三方组件的许可要求，随发行包一并分发其著作权声明与许可条款。");
   push();
   push(`生成时间：${new Date().toISOString().slice(0, 10)}`);

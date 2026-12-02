@@ -44,3 +44,15 @@ vendor/
 /runtime/
 *.log
 __pycache__/
+
+# --- 社区版不随仓发布的内容（本地保留，见 common/scripts/leak-gate.sh 第 4 道闸门）---
+/hub/
+/website/
+/build/
+/brand/
+/docs/发布文档/
+/docs/保留问题/
+/tmp/
+/docs/详细设计/answer-format/
+/docs/详细设计/reviews/
+/spec/

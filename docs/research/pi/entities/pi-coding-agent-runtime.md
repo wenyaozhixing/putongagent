@@ -1,7 +1,7 @@
 # Pi Coding Agent Runtime
 
 ## 来源
-- 文档来源: /home/ylb/.nvm/versions/node/v24.18.0/lib/node_modules/@earendil-works/pi-coding-agent/README.md
+- 文档来源: <prefix>/node_modules/@earendil-works/pi-coding-agent/README.md
 - SDK 文档: docs/sdk.md
 - 置信度: 高 (官方文档)
 

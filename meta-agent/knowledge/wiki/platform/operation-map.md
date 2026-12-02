@@ -29,7 +29,7 @@ Agent = 一个工作区目录（`agent.md` + `skills/` + `knowledge/` + `workflo
 - 资产：`agent.md`（人设与规则）、`skills/`、`knowledge/`、`workflows/`、`memory/`、`sessions/`
 - 运行态：Runtime Adapter（Pi / DSH / opencode / Codex / Claude），一个会话绑一个运行时
 - 共享池 `shared-pool`：全平台一份的 `gene.md` 与公共 skills / knowledge / workflows / scripts；Agent 默认引用，本地同名覆盖
-- 数据根：`/home/ylb/.local/share/proto-agent`（`agents/`、`runtime/`、`shared-pool/`、`upgrade-guides/`）
+- 数据根：`<数据根>`（`agents/`、`runtime/`、`shared-pool/`、`upgrade-guides/`）
 
 ## 边界（最容易答错的地方）
 

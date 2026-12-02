@@ -11,7 +11,7 @@ outputs:
   - 明确写出「本次没审什么」
 dependencies:
   - agent 工作区布局：agent.md / skills/ / workflows/ / knowledge/ / evaluation/
-  - 模板源：/home/ylb/projects/self-improve-agents/meta-agent（元智能体）或 .../agents/<name>
+  - 模板源：<平台仓库>/meta-agent（元智能体）或 .../agents/<name>
   - 判 workflow 能否加载时用平台 dist 的 loadWorkflow
 next_skills:
   - self-improve
@@ -104,7 +104,7 @@ yaml 写得再顺眼，加载不了就是零。
 
 ```sh
 node --input-type=module -e '
-const e = await import("/home/ylb/projects/self-improve-agents-dev/dist/common/engine/workflow/index.js");
+const e = await import("<平台仓库>-dev/dist/common/engine/workflow/index.js");
 const { readdirSync } = await import("node:fs");
 for (const d of readdirSync("workflows")) {
   try { await e.loadWorkflow(`workflows/${d}/workflow.yaml`); console.log("✓", d); }

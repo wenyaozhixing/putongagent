@@ -1,6 +1,6 @@
 ---
 title: Third-Party Licenses (NOTICE)
-updated: 2026-10-24
+updated: 2026-12-02
 ---
 
 Proto Agent is **closed-source** software, but it includes and uses a number of third-party open-source components. We respect their licenses and hereby acknowledge them and fulfill our attribution and license-inclusion obligations.

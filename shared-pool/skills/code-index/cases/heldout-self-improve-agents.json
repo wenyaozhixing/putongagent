@@ -1,5 +1,5 @@
 {
-  "_root": "/home/ylb/Desktop/agents/self-improve-agents",
+  "_root": "<平台仓库>",
   "_note": "留出集：写下来之后没有再调过别名/打分，用来量「冷启动」的真实命中率（不含语义地图）",
   "cases": [
     { "query": "附件上传到哪", "expect": "common/engine/session/attachments.ts" },

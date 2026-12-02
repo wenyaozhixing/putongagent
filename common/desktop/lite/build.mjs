@@ -291,7 +291,7 @@ run(path.join(mingitDir, "git.exe"), ["--version"], "自带 git 自检");
 console.log(`  + 自带 git 可用（${mingitDir}）`);
 
 // 这一个 .ico 同时当安装器图标、launcher.exe 图标和托盘图标，所以取 16…256 全档那份；
-// 两张图都来自唯一主图 brand/icon.svg（`node common/scripts/brand-icons.mjs` 重新生成）。
+// 两张图都来自唯一主图 common/brand/icon.svg（`node common/scripts/brand-icons.mjs` 重新生成）。
 const icon = path.join(ROOT, "common", "desktop", "resources", "icon.ico");
 if (!existsSync(icon)) fail(`缺图标：${icon}（NSIS 与托盘都要它）`);
 await cp(icon, path.join(PAYLOAD, "icon.ico"));
