@@ -156,13 +156,10 @@ common/scripts/server.sh start   # POSIX 薄壳：api 交给 server.mjs，只额
 
 ## 许可证
 
-```
-Required Notice: Copyright (c) 2026 西安文鳐知行科技有限公司 (PutongAgent contributors).
-Commercial use requires a separate commercial license — contact wenyaozhixing@qq.com.
-```
+[GNU AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html)（全文见 `LICENSE`）：**任何人都可以自由使用、修改、分发，包括商业用途**。
+代价是对等开放：如果您修改后把它做成对外提供的网络服务，须向使用者提供您所运行版本的完整源代码（第 13 条）。
 
-[PolyForm Noncommercial 1.0.0](LICENSE)：**个人与非商业用途可自由使用、修改、分发**（包括自建、自改、分享给朋友）；
-**商业用途需要单独授权**（寄信 `wenyaozhixing@qq.com`）。商业版由西安文鳐知行科技有限公司提供。
+商业支持、企业定制由西安文鳐知行科技有限公司提供（寄信 `wenyaozhixing@qq.com`）——它不改变 AGPL 授予您的权利。
 
 ## 这个构建与原版的差别
 

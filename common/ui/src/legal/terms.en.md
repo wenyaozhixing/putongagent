@@ -7,24 +7,19 @@ This End User License Agreement (this "Agreement") is entered into between **Xi'
 
 ## 1. License Grant
 
-The Software is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (full text in `LICENSE`). Subject to that license, you may:
+The Software is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**; the full text is in `LICENSE`. You may:
 
-- install, use, copy and modify the Software for **any noncommercial purpose**;
-- create new works based on the Software and distribute the Software or your new works under the same license (together with this Agreement and the `Required Notice` lines);
+- run, copy, modify and distribute the Software for any purpose, including commercial purposes;
+- create new works based on the Software and distribute them under AGPL-3.0;
 - use the Software on devices you own or control, without a limit on the number of devices.
 
-**Commercial use requires a separate license**: use for a commercial purpose (including use in your company's commercial business, delivery to customers, or as part of a paid product) is outside this license. Contact us for a commercial license.
+Distribution must comply with AGPL-3.0, in particular: keep copyright and license notices, ship the full license text, and give recipients the **complete source code**.
 
-## 2. Boundaries of Noncommercial Use
+## 2. Network Use and Source Availability
 
-"Noncommercial purpose" under PolyForm Noncommercial 1.0.0 means a purpose **without any anticipated commercial application**, including personal study and research, charitable organizations, educational institutions, public research organizations, public health and safety organizations, and environmental organizations. The following are **not** covered:
+If you modify the Software and **make it available to others over a computer network** (for example deploying it as a public website or API), section 13 of AGPL-3.0 requires you to offer all users of that service the **complete source code of the modified version you are running**. This is the key difference from GPL: providing the Software as a network service also triggers the source-sharing obligation.
 
-- use in the commercial business of you or your organization;
-- delivering the Software (or new works based on it) as part of a paid product or service;
-- running a profit-making business on top of the Software.
-
-Free use is not a waiver of responsibility: you must not remove copyright and license notices, must not use the Software for unlawful purposes, and must ensure your use complies with the export control and sanctions laws of your jurisdiction.
-
+Commercial support and enterprise customization are available from Xi'an Venyo Zhixing Technology Co., Ltd. — contact wenyaozhixing@qq.com (commercial support does not restrict the rights AGPL-3.0 grants you).
 
 ## 3. Export Control and Sanctions
 

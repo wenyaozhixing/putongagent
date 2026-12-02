@@ -3,7 +3,7 @@ title: 第三方开源许可（NOTICE）
 updated: 2026-12-02
 ---
 
-PutongAgent 为**开源软件**（PolyForm Noncommercial 1.0.0），且包含并使用多个第三方开源组件。我们尊重这些组件的许可，特此致谢并履行署名与附许可义务。
+PutongAgent 为**开源软件**（AGPL-3.0），且包含并使用多个第三方开源组件。我们尊重这些组件的许可，特此致谢并履行署名与附许可义务。
 
 ## 1. 完整清单随发行包提供
 
@@ -37,7 +37,7 @@ PutongAgent 为**开源软件**（PolyForm Noncommercial 1.0.0），且包含并
 
 - **MinGit（Git for Windows）· GPL-2.0-only · 仅 Windows 安装包附带**
   - 以**未修改的官方发布产物**（zip 原样解压）随包提供，位于安装目录 `mingit/`；构建时按官方发布页公布的 sha256 校验，该校验值与版本号记录在随包 `NOTICE` 中。
-  - 本软件以**独立进程**方式调用它（`git.exe`），**不与本软件自有代码链接、合并或以其他方式组合成单一作品**；本软件自有代码仍适用 PolyForm Noncommercial 1.0.0。
+  - 本软件以**独立进程**方式调用它（`git.exe`），**不与本软件自有代码链接、合并或以其他方式组合成单一作品**；本软件自有代码仍适用 AGPL-3.0。
   - 其许可全文随包分发：`mingit/LICENSE.txt`（并连同 `ucrt64/share/licenses/` 下各组件许可文本）。
   - 对应源码获取方式：随包 `NOTICE` 给出官方源码地址（Git for Windows 发布页）；如您需要源码副本，也可按第 7 节联系我们，我们将在合理时间内提供。
 

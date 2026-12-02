@@ -1,10 +1,10 @@
 {
   "terms": {
     "version": "2026-12-02",
-    "sha256": "1814d6d62dd0bcff",
+    "sha256": "3b1ae06a52174303",
     "en": {
       "version": "2026-12-02",
-      "sha256": "7976f084fd528a13"
+      "sha256": "e1456b91397eaee6"
     }
   },
   "privacy": {
@@ -17,7 +17,7 @@
   },
   "third-party": {
     "version": "2026-12-02",
-    "sha256": "b31ebe4810b0e002",
+    "sha256": "04cfd8e9a7c7729d",
     "en": {
       "version": "2026-12-02",
       "sha256": "50eb55cb645123fa"
