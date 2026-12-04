@@ -10,9 +10,9 @@
  * 版本号与语言无关，所以测试要求中英 `updated` 一致（见 `common/ui/legal.test.ts`）。
  *
  * 同步流程（改法务文本时）：
- *   1. 改 `website/src/content/legal/*.zh.md`（网站是原文，应用内那份是副本）；
+ *   1. 改 `common/ui/src/legal/*.zh.md`（应用内那份即此仓库的原文；商业仓另有官网副本）；
  *   2. 升它的 front matter `updated`（**必须**，版本号就是同意基线）；
- *   3. `cp website/src/content/legal/{terms,privacy,third-party,export}.zh.md common/ui/src/legal/`
+ *   3. 如需同步到官网，拷回 `website/src/content/legal/`（官网源码不随本仓库分发）
  *      并按实际文件名重命名（应用内是 `terms.md` / `privacy.md` / `third-party.md` / `export.md`）；
  *   4. `node common/scripts/legal-lock.mjs` 重算锁，提交两份一起走。
  *

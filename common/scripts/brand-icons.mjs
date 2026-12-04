@@ -11,8 +11,11 @@
  *   node common/scripts/brand-icons.mjs                 # 写入仓库各处
  *   node common/scripts/brand-icons.mjs --preview DIR   # 只渲染尺寸样张到 DIR（检查小尺寸可读性）
  *
- * 依赖 sharp（只装在 website/node_modules，这里动态解析，不新增根依赖）；
+ * 依赖 sharp（动态解析：先看根 node_modules，再看 website/node_modules —— 官网源码不在本仓库，
+ * 所以开源仓里默认没有它；重装图标时 `npm i -D sharp` 即可，不新增常驻根依赖）；
  * ICO / ICNS 容器在本文件内自己拼，不引额外依赖。
+ *
+ * 全部产物已提交在仓库里，运行平台不需要这个脚本。`website/` 不存在时跳过官网那两份产物。
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -26,10 +29,13 @@ async function loadSharp() {
   try {
     return (await import('sharp')).default;
   } catch {
-    // 根 package.json 没有 sharp；website 里有（astro 自带依赖），直接按文件路径导入。
+    // 根 package.json 不常驻 sharp（原生依赖）；开发机上的官网源码里有（astro 自带），按路径导入。
     const fallback = join(repo, 'website/node_modules/sharp/lib/index.js');
     if (!existsSync(fallback)) {
-      console.error('找不到 sharp：请先在 website/ 下 `npm install`');
+      console.error(
+        '找不到 sharp。这个脚本只用于重新生成图标（现有图标已提交在仓库里），\n' +
+          '需要时临时装一个即可：npm i -D sharp',
+      );
       process.exit(2);
     }
     return (await import(pathToFileURL(fallback).href)).default;
@@ -138,11 +144,13 @@ await put(iconSvg, 64, join(repo, 'common/desktop/resources/trayColor@2x.png'));
 // 3) 平台 UI（vite 直接把 public/ 拷进 dist）
 copy(join(repo, 'common/ui/public/favicon.ico'), ico(await map([16, 32, 48])));
 await put(iconSvg, 180, join(repo, 'common/ui/public/apple-touch-icon.png'));
-// 4) 官网
-copy(join(repo, 'website/public/favicon.svg'), iconSmallSvg);
-await put(iconSvg, 180, join(repo, 'website/public/apple-touch-icon.png'));
+// 4) 官网（官网源码不随本仓库分发；缺席时跳过，别在检出目录里造出一个空的 website/）
+if (existsSync(join(repo, 'website'))) {
+  copy(join(repo, 'website/public/favicon.svg'), iconSmallSvg);
+  await put(iconSvg, 180, join(repo, 'website/public/apple-touch-icon.png'));
+}
 
 console.log(`品牌图标已生成（主图 common/brand/icon.svg；≤${SMALL_MAX}px 用 common/brand/icon-small.svg）`);
 console.log('  common/desktop/resources/{icon.png 1024, icon.ico, icon.icns, tray.ico, trayTemplate.png, trayTemplate@2x.png, trayColor.png, trayColor@2x.png}');
 console.log('  common/ui/public/{favicon.ico, apple-touch-icon.png}');
-console.log('  website/public/{favicon.svg, apple-touch-icon.png}');
+if (existsSync(join(repo, 'website'))) console.log('  website/public/{favicon.svg, apple-touch-icon.png}');
