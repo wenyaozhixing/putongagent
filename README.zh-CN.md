@@ -9,6 +9,7 @@
   [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
   [![Node](https://img.shields.io/badge/node-%E2%89%A522.19-brightgreen.svg)](https://nodejs.org)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](#运行与端口)
+  [![Download](https://img.shields.io/github/v/release/wenyaozhixing/putongagent?label=download&color=blue)](https://github.com/wenyaozhixing/putongagent/releases/latest)
   [![Website](https://img.shields.io/badge/website-putongagent.com-orange.svg)](https://www.putongagent.com/)
 
   [English](README.md) · [简体中文](README.zh-CN.md)
@@ -61,7 +62,7 @@ PutongAgent 是一个跑在你自己机器上的**多 Agent 平台**。你得到
 需要 **Node.js ≥ 22.19**；Windows 上还需要 [Git for Windows](https://git-scm.com/download/win)（平台要用到 `bash`）。
 
 不想装环境？ 直接从 **[Releases 页](https://github.com/wenyaozhixing/putongagent/releases/latest)** 下载
-Windows / macOS / Linux 的现成安装包（也可走 [官网下载页](https://www.putongagent.com/download/)）。
+Windows / macOS / Linux 的现成安装包（文件托管在 GitHub，可用 `SHA256SUMS.txt` 校验）。
 下面是从源码跑的步骤。
 
 ```bash

@@ -9,6 +9,7 @@
   [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
   [![Node](https://img.shields.io/badge/node-%E2%89%A522.19-brightgreen.svg)](https://nodejs.org)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](#ports-and-processes)
+  [![Download](https://img.shields.io/github/v/release/wenyaozhixing/putongagent?label=download&color=blue)](https://github.com/wenyaozhixing/putongagent/releases/latest)
   [![Website](https://img.shields.io/badge/website-putongagent.com-orange.svg)](https://www.putongagent.com/)
 
   [English](README.md) · [简体中文](README.zh-CN.md)
@@ -68,8 +69,8 @@ Requires **Node.js ≥ 22.19**. On Windows you also need
 [Git for Windows](https://git-scm.com/download/win) — the platform uses `bash`.
 
 No toolchain? Grab a prebuilt installer for Windows, macOS or Linux from the
-**[Releases page](https://github.com/wenyaozhixing/putongagent/releases/latest)** (or the
-[download page](https://www.putongagent.com/download/)). The steps below are for running from source.
+**[Releases page](https://github.com/wenyaozhixing/putongagent/releases/latest)** (GitHub-hosted, verified
+against `SHA256SUMS.txt`). The steps below are for running from source.
 
 ```bash
 git clone https://github.com/wenyaozhixing/putongagent.git && cd putongagent
