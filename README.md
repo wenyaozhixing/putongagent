@@ -9,6 +9,7 @@
   [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
   [![Node](https://img.shields.io/badge/node-%E2%89%A522.19-brightgreen.svg)](https://nodejs.org)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](#ports-and-processes)
+  [![Website](https://img.shields.io/badge/website-putongagent.com-orange.svg)](https://www.putongagent.com/)
 
   [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -59,10 +60,15 @@ an agent, fork an agent, and roll one back.
 no vendor in the middle. **Who it's not for**: teams looking for a hosted SaaS. This is a self-hosted
 web app.
 
+[Website](https://www.putongagent.com/) · [Download](https://www.putongagent.com/download/) · [Docs](https://www.putongagent.com/docs/) · [Marketplace](https://www.putongagent.com/market/) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 ## Quick start
 
 Requires **Node.js ≥ 22.19**. On Windows you also need
 [Git for Windows](https://git-scm.com/download/win) — the platform uses `bash`.
+
+No toolchain? The **[download page](https://www.putongagent.com/download/)** has prebuilt installers for
+Windows, macOS and Linux. The steps below are for running from source.
 
 ```bash
 git clone https://github.com/wenyaozhixing/putongagent.git && cd putongagent
@@ -356,6 +362,8 @@ modified version as a proprietary product or service.
 
 Commercial support and custom development are available from Xi'an Wenyao Zhixing Technology Co., Ltd.
 (`wenyaozhixing@qq.com`). This does not change any rights granted to you by the MIT License.
+
+Product site: <https://www.putongagent.com/> · Enterprise plans: <https://www.putongagent.com/pricing/>
 
 ## Differences from the commercial build
 

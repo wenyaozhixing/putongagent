@@ -9,6 +9,7 @@
   [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
   [![Node](https://img.shields.io/badge/node-%E2%89%A522.19-brightgreen.svg)](https://nodejs.org)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](#运行与端口)
+  [![Website](https://img.shields.io/badge/website-putongagent.com-orange.svg)](https://www.putongagent.com/)
 
   [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -53,9 +54,14 @@ PutongAgent 是一个跑在你自己机器上的**多 Agent 平台**。你得到
 **适合谁**：想在自己机器上养一支 Agent 团队、要可审计、可版本控制、中间不插第三方的人。
 **不适合谁**：想要开箱即用 SaaS、想交给别人托管的人。这是自己部署的 Web 应用。
 
+[官网](https://www.putongagent.com/) · [下载](https://www.putongagent.com/download/) · [文档](https://www.putongagent.com/docs/) · [智能体市场](https://www.putongagent.com/market/) · [参与贡献](CONTRIBUTING.md) · [安全](SECURITY.md)
+
 ## 快速开始
 
 需要 **Node.js ≥ 22.19**；Windows 上还需要 [Git for Windows](https://git-scm.com/download/win)（平台要用到 `bash`）。
+
+不想装环境？ **[下载页](https://www.putongagent.com/download/)** 有 Windows / macOS / Linux 的现成安装包。
+下面是从源码跑的步骤。
 
 ```bash
 git clone https://github.com/wenyaozhixing/putongagent.git && cd putongagent
@@ -313,6 +319,8 @@ common/scripts/server.sh start   # POSIX 薄壳：api 交给 server.mjs，只额
 唯一的条件是：在软件副本或实质性部分中保留版权声明与许可声明。没有源码开放义务，也没有著佐权约束——您可以把修改后的版本作为闭源产品或对外服务运营。
 
 商业支持、企业定制由西安文鳐知行科技有限公司提供（寄信 `wenyaozhixing@qq.com`）——它不改变 MIT 许可证授予您的权利。
+
+产品官网：<https://www.putongagent.com/> · 企业方案：<https://www.putongagent.com/pricing/>
 
 ## 这个构建与原版的差别
 
