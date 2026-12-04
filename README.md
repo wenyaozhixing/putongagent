@@ -3,7 +3,7 @@
 
   # PutongAgent
 
-  **A local-first platform for building, running and evolving multi-agent systems out of plain files and Git.**
+  **A self-hosted multi-agent platform. Build your own team of AI agents — each with its own role, tools and memory — and let them talk to each other, split the work, and ship.**
 
   [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
   [![Node](https://img.shields.io/badge/node-%E2%89%A522.19-brightgreen.svg)](https://nodejs.org)
@@ -18,18 +18,46 @@
 
 ## What it is
 
-An agent is a folder. Everything it is and everything it can do lives in files:
-`agent.md` defines who it is, `skills/` what it can do, `knowledge/` what it knows,
-`workflows/` how it gets things done, and `memory/` what it remembers.
+PutongAgent is a **multi-agent platform** you run on your own machine. You don't get one assistant —
+you build a **team**: a planner that breaks the goal down, a coder that writes it, a reviewer that
+challenges it, an operator that ships it. As many agents as the job needs, each doing what it is
+best at.
 
-The platform does exactly four things: **run it, let you talk to it, schedule its workflows, and
-record every change in Git**. There is no database, no separate service, no platform-level
-"evolution state machine" — **evolving an agent means editing its own files**.
+Every agent is a **full, independent worker** — its own role and rules, its own skills, its own
+long-term memory, its own Git history. Not a prompt variant of one shared bot.
 
-**Who it's for**: people who want a local-first, auditable, version-controlled way to engineer
-agents. Your data stays on your machine.
+**Agents talk to each other.** Any agent can hand a task to another agent, wait for the answer, and
+keep the conversation going; a coordinator can fan work out to several agents at once, let them run
+in parallel, and collect the results. Agents can be grouped into teams, scheduled to work on their
+own timetable, and given jobs that outlive a single chat.
 
-**Who it's not for**: teams looking for a hosted SaaS. This is a self-hosted web app.
+**Agents evolve.** When an agent lacks a capability it improves by editing its own files — no
+retraining, no database migration. Every change lands in Git, so you can read the diff, review it,
+or roll it back.
+
+And it stays **yours**: it binds to localhost, keeps everything as plain files in a directory you
+can read, copy and delete, and never phones home.
+
+```text
+                    ┌───────────────┐
+                    │  coordinator  │  breaks the goal down
+                    └───────┬───────┘
+              ┌─────────────┼─────────────┐
+              ▼             ▼             ▼
+        ┌──────────┐  ┌──────────┐  ┌──────────┐
+        │  coder   │  │ reviewer │  │ operator │
+        └──────────┘  └──────────┘  └──────────┘
+         each: agent.md · skills/ · knowledge/ · memory/ · git
+```
+
+**What an agent actually is**: a folder. `agent.md` defines who it is, `skills/` what it can do,
+`knowledge/` what it knows, `workflows/` how it gets things done, `memory/` what it remembers.
+There is no database and no separate service behind it — which is why you can copy an agent, diff
+an agent, fork an agent, and roll one back.
+
+**Who it's for**: people who want to run their own agent team locally — auditable, version-controlled,
+no vendor in the middle. **Who it's not for**: teams looking for a hosted SaaS. This is a self-hosted
+web app.
 
 ## Quick start
 
@@ -78,16 +106,35 @@ somewhere else with `PROTO_AGENT_HOME=/some/path`, or change the port with
 The marketplace (`/market`). Every card is a complete agent workspace. Installing one lands it in
 `agents/<name>/` — an ordinary directory you can edit, fork, and roll back with Git.
 
+## How a team actually works
+
+Four things the platform gives you, all of them real features rather than a diagram:
+
+| You want to… | The platform does it with |
+|---|---|
+| hand a job to another agent and get an answer back | point-to-point dispatch — the task runs in that agent's own session, and you can keep the conversation going over several rounds |
+| split one goal across several agents at once | a collaboration batch: one coordinator fans the work out, every step becomes its own sub-session with its own deliverable, and progress is tracked per step (`plan.md` is readable by every participant) |
+| keep the team organised | agent groups — put agents into named groups and work with them as a team, not one long list |
+| let the team work without you watching | scheduled runs and background jobs — an agent can be woken on a timetable and report back when it is done |
+
+Because each step produces a real artifact with a checksum and a verdict, a coordinator can reject one
+step and re-run only that step — the rest of the team is not disturbed.
+
 ## Features
 
+- **Build an agent team** — create as many agents as a job needs; each is an independent worker
+  with its own role, assets and Git repo
+- **Agents work together** — point-to-point hand-off with replies, multi-agent conversations,
+  parallel fan-out to several agents, agent groups, and scheduled autonomous runs
+- **Agents encode how they work** — reusable workflows with explicit gates; a unit does not pass
+  until its gate passes, so results are accepted on evidence, not on self-report
+- **Self-evolving** — an agent that lacks a capability edits its own `skills/`, `knowledge/`,
+  `workflows/`; every change is a Git commit you can review or revert
 - **File-first** — the filesystem is the single source of truth; Git is versioning, history and rollback
 - **An agent is a directory** — create one by creating a directory; fork it, copy it, commit it
 - **Pluggable runtimes** — pi-sdk / opencode / codex / claude / dsh; swap models without touching assets
-- **Verifiable workflows** — every unit has an explicit gate that must pass before the next one runs
 - **Local-first** — binds to localhost by default, no telemetry, data never leaves the machine
 - **One codebase, three OSes** — Linux / macOS / Windows; OS differences are confined to `platforms/`
-- **Multi-agent collaboration** — each agent has its own workspace and Git repo; agents can dispatch
-  work to each other and run independent tasks in parallel
 
 ---
 
