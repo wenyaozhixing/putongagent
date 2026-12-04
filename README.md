@@ -5,7 +5,7 @@
 
   **A local-first platform for building, running and evolving multi-agent systems out of plain files and Git.**
 
-  [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+  [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
   [![Node](https://img.shields.io/badge/node-%E2%89%A522.19-brightgreen.svg)](https://nodejs.org)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](#ports-and-processes)
   [![Tests](https://img.shields.io/badge/tests-2790%20passing-brightgreen.svg)](#development)
@@ -249,14 +249,15 @@ PID and never touches processes outside the script.
 
 ## License
 
-[GNU AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) (full text in `LICENSE`): **anyone may
-use, modify and redistribute this software, including commercially.**
+[MIT](https://opensource.org/license/mit) (full text in `LICENSE`): **anyone may use, modify,
+distribute and sell this software, including commercially and in closed-source products.**
 
-The trade-off is reciprocity: if you modify it and offer it to others as a network service, you must
-make the complete source code of the version you run available to those users (section 13).
+The only condition: keep the copyright notice and the permission notice in copies or substantial
+portions of the Software. There is no source-sharing obligation and no copyleft — you can run a
+modified version as a proprietary product or service.
 
 Commercial support and custom development are available from Xi'an Wenyao Zhixing Technology Co., Ltd.
-(`wenyaozhixing@qq.com`). This does not change any rights granted to you by the AGPL.
+(`wenyaozhixing@qq.com`). This does not change any rights granted to you by the MIT License.
 
 ## Differences from the commercial build
 

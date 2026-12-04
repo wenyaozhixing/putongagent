@@ -1,25 +1,25 @@
 ---
 title: End User License Agreement (EULA)
-updated: 2026-12-02
+updated: 2026-12-04
 ---
 
 This End User License Agreement (this "Agreement") is entered into between **Xi'an Venyo Zhixing Technology Co., Ltd.** ("we", "us") and you, regarding the installation and use of the Proto Agent software (the "Software"). By downloading, installing or using the Software, you confirm that you have read, understood and accepted this Agreement. If you do not agree, do not install or use the Software.
 
 ## 1. License Grant
 
-The Software is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**; the full text is in `LICENSE`. You may:
+The Software is licensed under the **MIT License**; the full text is in `LICENSE`. You may:
 
 - run, copy, modify and distribute the Software for any purpose, including commercial purposes;
-- create new works based on the Software and distribute them under AGPL-3.0;
-- use the Software on devices you own or control, without a limit on the number of devices.
+- create new works based on the Software and distribute them under a license of your choosing, including a proprietary one;
+- sublicense or sell the Software or derivative works, without a limit on the number of devices.
 
-Distribution must comply with AGPL-3.0, in particular: keep copyright and license notices, ship the full license text, and give recipients the **complete source code**.
+Distribution must satisfy the single substantive requirement of the MIT License: retain the copyright notice and this permission notice in all copies or substantial portions of the Software.
 
-## 2. Network Use and Source Availability
+## 2. No Source-Availability Obligation
 
-If you modify the Software and **make it available to others over a computer network** (for example deploying it as a public website or API), section 13 of AGPL-3.0 requires you to offer all users of that service the **complete source code of the modified version you are running**. This is the key difference from GPL: providing the Software as a network service also triggers the source-sharing obligation.
+The MIT License does **not** require you to publish modified source code, and offering the Software as a network service creates no source-sharing obligation. This is fundamentally different from AGPL/GPL copyleft: you may operate a modified version as a closed-source product or service.
 
-Commercial support and enterprise customization are available from Xi'an Venyo Zhixing Technology Co., Ltd. — contact wenyaozhixing@qq.com (commercial support does not restrict the rights AGPL-3.0 grants you).
+Commercial support and enterprise customization are available from Xi'an Venyo Zhixing Technology Co., Ltd. — contact wenyaozhixing@qq.com (commercial support does not restrict the rights the MIT License grants you).
 
 ## 3. Export Control and Sanctions
 

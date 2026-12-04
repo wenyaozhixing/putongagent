@@ -1,10 +1,10 @@
 {
   "terms": {
-    "version": "2026-12-02",
-    "sha256": "3b1ae06a52174303",
+    "version": "2026-12-04",
+    "sha256": "af90847f3b91cb6a",
     "en": {
-      "version": "2026-12-02",
-      "sha256": "e1456b91397eaee6"
+      "version": "2026-12-04",
+      "sha256": "de68732ce83fe285"
     }
   },
   "privacy": {
@@ -16,11 +16,11 @@
     }
   },
   "third-party": {
-    "version": "2026-12-02",
-    "sha256": "04cfd8e9a7c7729d",
+    "version": "2026-12-04",
+    "sha256": "aef29e11eb9ac336",
     "en": {
-      "version": "2026-12-02",
-      "sha256": "50eb55cb645123fa"
+      "version": "2026-12-04",
+      "sha256": "38b2d941eba5948d"
     }
   },
   "export": {

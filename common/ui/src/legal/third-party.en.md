@@ -1,9 +1,9 @@
 ---
 title: Third-Party Licenses (NOTICE)
-updated: 2026-12-02
+updated: 2026-12-04
 ---
 
-Proto Agent is **closed-source** software, but it includes and uses a number of third-party open-source components. We respect their licenses and hereby acknowledge them and fulfill our attribution and license-inclusion obligations.
+PutongAgent is **open-source** software (MIT), and it includes and uses a number of third-party open-source components. We respect their licenses and hereby acknowledge them and fulfill our attribution and license-inclusion obligations.
 
 ## 1. Full Inventory Ships With Each Release
 

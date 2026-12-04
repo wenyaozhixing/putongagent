@@ -5,7 +5,7 @@
 
   **用目录、文件与 Git 构建可执行、可进化、多 Agent 协作的平台。**
 
-  [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+  [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
   [![Node](https://img.shields.io/badge/node-%E2%89%A522.19-brightgreen.svg)](https://nodejs.org)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](#运行与端口)
   [![Tests](https://img.shields.io/badge/tests-2790%20passing-brightgreen.svg)](#开发)
@@ -222,10 +222,11 @@ common/scripts/server.sh start   # POSIX 薄壳：api 交给 server.mjs，只额
 
 ## 许可证
 
-[GNU AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html)（全文见 `LICENSE`）：**任何人都可以自由使用、修改、分发，包括商业用途**。
-代价是对等开放：如果您修改后把它做成对外提供的网络服务，须向使用者提供您所运行版本的完整源代码（第 13 条）。
+[MIT](https://opensource.org/license/mit)（全文见 `LICENSE`）：**任何人都可以自由使用、修改、分发、销售本软件，包括商业用途与闭源产品。**
 
-商业支持、企业定制由西安文鳐知行科技有限公司提供（寄信 `wenyaozhixing@qq.com`）——它不改变 AGPL 授予您的权利。
+唯一的条件是：在软件副本或实质性部分中保留版权声明与许可声明。没有源码开放义务，也没有昋佐权约束——您可以把修改后的版本作为闭源产品或对外服务运营。
+
+商业支持、企业定制由西安文鳐知行科技有限公司提供（寄信 `wenyaozhixing@qq.com`）——它不改变 MIT 许可证授予您的权利。
 
 ## 这个构建与原版的差别
 
