@@ -66,6 +66,13 @@ const TURN_EVENT_BUFFER_MAX = 20_000;
  */
 const ABORT_SETTLE_GRACE_MS = 3_000;
 /**
+ * 终态已写盘、槽位还没释放的那段「假的忙」最多等多久。
+ *
+ * 这段窗口只有一次 `store.update` + `emitStatus` 的长度（毫秒级），250ms 足够兜住 CI 上的慢磁盘；
+ * 等不到也照常报 busy——宁可偶尔拒一次，也不能为了等一个卡死的 finally 把发送挂住 3 秒。
+ */
+const RELEASE_GRACE_MS = 250;
+/**
  * How long the platform waits for a Runtime to confirm it stopped before writing it off.
  *
  * The user's stop has already taken effect by then (`controller.abort()` + `executionStatus: cancelled`),
@@ -471,6 +478,7 @@ export class SessionService {
     if (!prompt.trim() && !attachments.length) throw new Error("Prompt is required");
     await this.preemptSystemTurn(id);
     await this.awaitIdle(id);
+    await this.awaitReleased(id);
     if (this.executions.has(id)) throw new ConflictError(`Session is busy: ${id}`);
     const persist = this.persistUserMessage(id, prompt, attachments);
     // 存**原始** promise：它会被下面的 `await persist` 接住；再派生一个 `.then(...)` 存进来，
@@ -602,6 +610,7 @@ export class SessionService {
     if (!prompt.trim() && !attachments.length) throw new Error("Prompt is required");
     await this.preemptSystemTurn(id);
     await this.awaitIdle(id);
+    await this.awaitReleased(id);
     if (this.executions.has(id)) throw new ConflictError(`Session is busy: ${id}`);
     const persist = this.persistUserMessage(id, prompt, attachments);
     // 同 startSend：只存原始 promise，避免派生 promise 的 rejection 无人接。
@@ -1226,6 +1235,26 @@ export class SessionService {
       this.executions.delete(id);
       execution.settle();
     }
+  }
+
+  /**
+   * 等「已经结束、但槽位还没释放」的那几十毫秒过去。
+   *
+   * `execute` 的顺序是：先把终态写盘（`executionStatus: succeeded`），`finally` 里才删槽位。
+   * 这中间有一个真实窗口：界面已经是「空闲」，可 `executions` 还占着，下一句话直接被拒成
+   * "Session is busy"——用户没做错任何事，却发不出去。本机 I/O 快，窗口小到看不见；CI 上磁盘慢
+   * 就必现（2026-12-04 在 GitHub Runner 上 4 条用例因此变红）。
+   *
+   * 判据用**盘上的状态**而不是计时：盘上说还在跑，就是真在跑，立刻返回让调用方报 busy（不耽误
+   * 「并发发送必须被拒」那条不变式）；盘上说已经结束了，才等槽位。
+   */
+  private async awaitReleased(id: string): Promise<void> {
+    const execution = this.executions.get(id);
+    if (!execution) return;
+    const snapshot = await this.get(id).catch(() => undefined);
+    // 真在跑（或读不出状态）：不替调用方决定，交给下面的 `executions.has` 报 busy。
+    if (!snapshot || snapshot.executionStatus === "running") return;
+    await Promise.race([execution.settled, new Promise<void>((resolve) => { setTimeout(resolve, RELEASE_GRACE_MS).unref(); })]);
   }
 
   private async execute(sessionId: string, prompt: string, executionId: string, controller: AbortController, promptNotInTranscript = false): Promise<TurnOutcome> {

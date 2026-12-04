@@ -19,6 +19,11 @@ let listenFile: string;
 let env: NodeJS.ProcessEnv;
 
 beforeEach(async () => {
+  // 这组用例会真起 `common/scripts/server.mjs`，而它 import 的是 `dist/`（编译产物）：
+  // 没构建就必错两条，报错却指向「status 没报 up」，看不出真正原因。先把话说清楚。
+  if (!existsSync(path.join(repoRoot, "dist", "common", "server", "main.js"))) {
+    throw new Error("这组用例需要先构建：跑 `npm run build`（或 `npm run serve`）再跑测试");
+  }
   tmp = await mkdtemp(path.join(os.tmpdir(), "proto-server-script-"));
   const runtimeRoot = path.join(tmp, "run", "proto-agent");
   await mkdir(runtimeRoot, { recursive: true });

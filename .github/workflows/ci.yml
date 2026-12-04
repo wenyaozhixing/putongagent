@@ -24,15 +24,15 @@ jobs:
         run: bash common/scripts/install.sh
       - name: Typecheck
         run: npm run typecheck
+      # build 必须在 test 之前：`server-script` 那组用例会真跑 `common/scripts/server.mjs`，
+      # 而它 import 的是 `dist/`（编译产物）。之前先跑 test 后跑 build，这组用例在 CI 上
+      # 必然红（2026-12-04 实测），本地因为有上次的 dist 看不出来。
+      - name: Build
+        run: npm run build
       - name: Unit tests
-        # LANG 显式给中文：测试锁的是「非浏览器环境落中文」，而 runner 默认无 LANG，
-        # node 21+ 的 navigator.language 会退化成 en-US（2026-12-04 在 CI 上红过 74 条）。
-        # 代码侧已改成用 `window` 判断浏览器环境，这里再钉一次环境，双保险。
         env:
           LANG: zh_CN.UTF-8
         run: npm test
-      - name: Build
-        run: npm run build
       - name: Single-port smoke
         run: |
           PROTO_AGENT_HOME="$RUNNER_TEMP/data" API_PORT=8099 node dist/common/server/main.js &
