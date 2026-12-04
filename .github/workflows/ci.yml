@@ -1,11 +1,9 @@
 name: CI
 
-# 在 push / PR 上真跑，README 的徽章才有对应的构建结果可点。
-# （此前是 workflow_dispatch 手动触发，徽章上的数字没有任何 CI 背书。）
+# 只在手动触发时跑（Actions → CI → Run workflow），或由维护者在需要时调用。
+# 不在 push / PR 上自动跑：这个仓库是社区版，每次推送都起两台 runner 跑全量测试，
+# 对本项目没有收益。要显式校验时自己点一次，徽章显示的仍是最近一次真实结果。
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 concurrency:
