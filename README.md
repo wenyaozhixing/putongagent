@@ -60,15 +60,16 @@ an agent, fork an agent, and roll one back.
 no vendor in the middle. **Who it's not for**: teams looking for a hosted SaaS. This is a self-hosted
 web app.
 
-[Website](https://www.putongagent.com/) · [Download](https://www.putongagent.com/download/) · [Docs](https://www.putongagent.com/docs/) · [Marketplace](https://www.putongagent.com/market/) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Website](https://www.putongagent.com/) · [Download](https://github.com/wenyaozhixing/putongagent/releases/latest) · [Docs](https://www.putongagent.com/docs/) · [Marketplace](https://www.putongagent.com/market/) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Quick start
 
 Requires **Node.js ≥ 22.19**. On Windows you also need
 [Git for Windows](https://git-scm.com/download/win) — the platform uses `bash`.
 
-No toolchain? The **[download page](https://www.putongagent.com/download/)** has prebuilt installers for
-Windows, macOS and Linux. The steps below are for running from source.
+No toolchain? Grab a prebuilt installer for Windows, macOS or Linux from the
+**[Releases page](https://github.com/wenyaozhixing/putongagent/releases/latest)** (or the
+[download page](https://www.putongagent.com/download/)). The steps below are for running from source.
 
 ```bash
 git clone https://github.com/wenyaozhixing/putongagent.git && cd putongagent

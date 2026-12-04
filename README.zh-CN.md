@@ -54,13 +54,14 @@ PutongAgent 是一个跑在你自己机器上的**多 Agent 平台**。你得到
 **适合谁**：想在自己机器上养一支 Agent 团队、要可审计、可版本控制、中间不插第三方的人。
 **不适合谁**：想要开箱即用 SaaS、想交给别人托管的人。这是自己部署的 Web 应用。
 
-[官网](https://www.putongagent.com/) · [下载](https://www.putongagent.com/download/) · [文档](https://www.putongagent.com/docs/) · [智能体市场](https://www.putongagent.com/market/) · [参与贡献](CONTRIBUTING.md) · [安全](SECURITY.md)
+[官网](https://www.putongagent.com/) · [下载](https://github.com/wenyaozhixing/putongagent/releases/latest) · [文档](https://www.putongagent.com/docs/) · [智能体市场](https://www.putongagent.com/market/) · [参与贡献](CONTRIBUTING.md) · [安全](SECURITY.md)
 
 ## 快速开始
 
 需要 **Node.js ≥ 22.19**；Windows 上还需要 [Git for Windows](https://git-scm.com/download/win)（平台要用到 `bash`）。
 
-不想装环境？ **[下载页](https://www.putongagent.com/download/)** 有 Windows / macOS / Linux 的现成安装包。
+不想装环境？ 直接从 **[Releases 页](https://github.com/wenyaozhixing/putongagent/releases/latest)** 下载
+Windows / macOS / Linux 的现成安装包（也可走 [官网下载页](https://www.putongagent.com/download/)）。
 下面是从源码跑的步骤。
 
 ```bash
