@@ -5,10 +5,10 @@
 
   **一个自己部署的多 Agent 平台：组建你自己的 Agent 团队，让它们互相通信、分工协作、把活干完。**
 
+  [![CI](https://github.com/wenyaozhixing/putongagent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wenyaozhixing/putongagent/actions/workflows/ci.yml)
   [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
   [![Node](https://img.shields.io/badge/node-%E2%89%A522.19-brightgreen.svg)](https://nodejs.org)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](#运行与端口)
-  [![Tests](https://img.shields.io/badge/tests-2790%20passing-brightgreen.svg)](#开发)
 
   [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -113,6 +113,52 @@ npm run serve
 - **多 Runtime**：pi-sdk / opencode / codex / claude / dsh 均可接入，换模型不改资产
 - **本地优先**：默认只监听本机，数据不出机器，没有遥测
 - **三端一致**：Linux / macOS / Windows 同一套代码，OS 差异只出现在 `platforms/`
+
+## 和别的项目比
+
+大多数 Agent 工具是**给你写代码用的库**；PutongAgent 是**拿来跑的应用**：界面、调度、团队管理、
+基于 Git 的资产存储都已经在里面，你要写的只有 Agent 本身。
+
+| | PutongAgent | LangChain / LangGraph | CrewAI | OpenClaw |
+|---|---|---|---|---|
+| 你拿到什么 | 自己部署的应用（界面 + 接口 + 引擎） | Python/JS 库 | Python 框架 | 聊天应用里的个人助手 |
+| Agent 存在哪 | 一个目录里的文件，用 Git 管版本 | 你仓库里的代码 | 代码 + YAML 角色 | 配置 + 插件 |
+| 一个 Agent 是什么 | `agent.md` + `skills/` + `knowledge/` + `workflows/` + `memory/` | 你编程出来的图/链 | 一个带目标与工具的角色 | 一个带插件的会话 |
+| 质量怎么卡 | 工作流的 **Gate**：不通过就不算完成 | 你自己写 | 你自己写 | 你配的护栏 |
+| 多 Agent | 内建：派活、协作批次、分组、定时 | 靠图编排 | 内建（crew） | 会话与子 Agent |
+| 自我改进 | Agent 改自己的资产，每次改动都是一个提交 | 重新构建部署 | 改代码 | 装技能/插件 |
+| 跑在哪 | 你自己机器、只监听本机、无遥测 | 你部署到哪就是哪 | 你部署到哪就是哪 | 你的设备 |
+
+想把 Agent 嵌进现有服务，LangGraph 或 CrewAI 更合适；想要**一支你能运营、能审计、
+像源码一样管版本的 Agent 团队**，就用这个。
+
+---
+
+## 文档
+
+长篇设计记录都在 [`docs/`](docs/)：
+
+| 想了解 | 看这篇 |
+|---|---|
+| 架构基线 | [`docs/技术架构设计.md`](docs/技术架构设计.md)、[`docs/整体设计.md`](docs/整体设计.md)、[`docs/模块设计.md`](docs/模块设计.md) |
+| Agent 背后的提示词与能力地图模型 | [`docs/Agent提示词与能力地图设计.md`](docs/Agent提示词与能力地图设计.md) |
+| 接一个新 runtime | [`docs/runtime-provider-guide.md`](docs/runtime-provider-guide.md) |
+| 详细设计（40+ 篇） | [`docs/详细设计/`](docs/详细设计/)——工作流引擎、会话层、存储、安全、自进化、调度器等 |
+| 路线图 | [`docs/产品Roadmap.md`](docs/产品Roadmap.md) |
+
+这些都不是跑起来的必读项，它们只是“为什么这么设计”的说明。
+
+## 参与
+
+欢迎提交贡献。要点：两个包都要装，`npm run typecheck`、`npm test`、`npm run build` 三项必须过，
+修 bug 要带一条能复现的测试。完整说明和不可破的架构约束见 **[CONTRIBUTING.md](CONTRIBUTING.md)**。
+
+安全问题**不要**开公开 issue，见 **[SECURITY.md](SECURITY.md)**。
+
+## 现状
+
+早期但可用：平台能跑，测试全绿，核心能力（Agent、工作流、技能、记忆、多 Agent 派活、定时）已实现。
+边界还在动——界面、市场接入、运行时适配器是变化最快的三块。1.0 之前会有破坏性变更。
 
 ---
 

@@ -39,8 +39,13 @@ describe("首启条款门（G1）", () => {
   });
 
   it("英文系统默认给英文：首启门与法务页都跟着系统语言，切换按钮两个都摆着", () => {
-    const original = Object.getOwnPropertyDescriptor(globalThis, "navigator");
-    Object.defineProperty(globalThis, "navigator", { value: { language: "en-US", languages: ["en-US"] }, configurable: true });
+    // 模拟浏览器：`defaultLocale` 用 `window` 判断自己在不在浏览器里（node 21+ 自带 `navigator`，
+    // 只盖 `navigator` 挡不住，见 `i18n/index.ts` 里 2026-12-04 那条注释）。
+    const original = Object.getOwnPropertyDescriptor(globalThis, "window");
+    Object.defineProperty(globalThis, "window", {
+      value: { navigator: { language: "en-US", languages: ["en-US"] } },
+      configurable: true,
+    });
     try {
       const gate = renderToStaticMarkup(createElement(LegalGate, { pending: ["terms", "privacy", "third-party"], onAccept: () => undefined }));
       // 文本随包：英文正文也在 bundle 里，断网也读得到——否则"英文用户同意了自己读不懂的条款"。
@@ -53,8 +58,8 @@ describe("首启条款门（G1）", () => {
       expect(page).toContain(`版本 ${LEGAL_DOCS.terms.version}`);
       expect(page).toContain("End User License Agreement");
     } finally {
-      if (original) Object.defineProperty(globalThis, "navigator", original);
-      else delete (globalThis as unknown as { navigator?: unknown }).navigator;
+      if (original) Object.defineProperty(globalThis, "window", original);
+      else delete (globalThis as unknown as { window?: unknown }).window;
     }
   });
 

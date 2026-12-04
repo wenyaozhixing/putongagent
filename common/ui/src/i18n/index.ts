@@ -34,10 +34,16 @@ export const LOCALE_KEY = "proto-agent:locale:v1";
  *
  * 非浏览器环境（node 侧的测试、SSR 兜底）落到中文 —— 与 `legal/index.ts` 的口径一致，
  * 那里"服务端渲染按中文"这条也是被测试锁住的。
+ *
+ * **判据必须是 `window`，不能是 `navigator`**：Node 21+ 自带 `navigator`（`navigator.language`
+ * 取自 `LANG`，CI 上是 `en-US`），拿 `typeof navigator === "undefined"` 判断会把 node 侧当成浏览器，
+ * 于是服务端渲染落到英文、测试在 CI 上集体失败（2026-12-04 实测：GitHub Runner 74 条用例红）。
+ * `window` 只有真浏览器才有，这才是"在不在浏览器里"的判据。
  */
 export function defaultLocale(): Locale {
-  const nav = typeof navigator === "undefined" ? undefined : navigator;
-  const tags = nav ? [nav.language, ...(nav.languages ?? [])] : [];
+  if (typeof window === "undefined") return "zh";
+  const nav = window.navigator;
+  const tags = [nav?.language, ...(nav?.languages ?? [])];
   const first = tags.find((tag) => typeof tag === "string" && tag.length > 0);
   if (!first) return "zh";
   return first.toLowerCase().startsWith("zh") ? "zh" : "en";

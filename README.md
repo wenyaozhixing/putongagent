@@ -5,10 +5,10 @@
 
   **A self-hosted multi-agent platform. Build your own team of AI agents — each with its own role, tools and memory — and let them talk to each other, split the work, and ship.**
 
+  [![CI](https://github.com/wenyaozhixing/putongagent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wenyaozhixing/putongagent/actions/workflows/ci.yml)
   [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
   [![Node](https://img.shields.io/badge/node-%E2%89%A522.19-brightgreen.svg)](https://nodejs.org)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](#ports-and-processes)
-  [![Tests](https://img.shields.io/badge/tests-2790%20passing-brightgreen.svg)](#development)
 
   [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -101,7 +101,7 @@ somewhere else with `PROTO_AGENT_HOME=/some/path`, or change the port with
 
 ## Screenshot
 
-![Agent marketplace: every agent is an installable, independently evolving workspace](docs/assets/screenshot-market.png)
+![Agent marketplace: every agent is an installable, independently evolving workspace](docs/assets/screenshot-market.en.png)
 
 The marketplace (`/market`). Every card is a complete agent workspace. Installing one lands it in
 `agents/<name>/` — an ordinary directory you can edit, fork, and roll back with Git.
@@ -135,6 +135,57 @@ step and re-run only that step — the rest of the team is not disturbed.
 - **Pluggable runtimes** — pi-sdk / opencode / codex / claude / dsh; swap models without touching assets
 - **Local-first** — binds to localhost by default, no telemetry, data never leaves the machine
 - **One codebase, three OSes** — Linux / macOS / Windows; OS differences are confined to `platforms/`
+
+## How it compares
+
+Most agent tooling is a **library you build with**. PutongAgent is an **application you run**: it ships
+the UI, the scheduler, the team management and the Git-backed asset store, so the only thing you
+write is the agents themselves.
+
+| | PutongAgent | LangChain / LangGraph | CrewAI | OpenClaw |
+|---|---|---|---|---|
+| What you get | a self-hosted app (UI + API + engine) | a Python/JS library | a Python framework | a personal assistant in chat apps |
+| Where agents live | files in a directory, versioned with Git | code in your repo | code + YAML roles | config + plugins |
+| What an agent is | `agent.md` + `skills/` + `knowledge/` + `workflows/` + `memory/` | a graph / chain you program | a role with a goal and tools | a session with plugins |
+| How quality is enforced | workflow **gates**: a unit cannot pass until its gate passes | whatever you code | whatever you code | guardrails you configure |
+| Multi-agent | built in: dispatch, collaboration batches, groups, schedules | via graph orchestration | built in (crews) | sessions and sub-agents |
+| Self-improvement | the agent edits its own assets; every change is a commit | you rebuild and re-deploy | you edit the code | skills/plugins you install |
+| Hosting | your machine, localhost, no telemetry | wherever you deploy | wherever you deploy | your devices |
+
+If you want a framework to embed agents into an existing service, LangGraph or CrewAI will fit
+better. If you want a **team of agents you operate, audit and version like source code**, this is
+the one.
+
+---
+
+## Documentation
+
+Long-form design records live in [`docs/`](docs/) (written in Chinese):
+
+| Topic | Document |
+|---|---|
+| Architecture baseline | [`docs/技术架构设计.md`](docs/技术架构设计.md), [`docs/整体设计.md`](docs/整体设计.md), [`docs/模块设计.md`](docs/模块设计.md) |
+| The model layer behind agents | [`docs/Agent提示词与能力地图设计.md`](docs/Agent提示词与能力地图设计.md) |
+| Adding a runtime | [`docs/runtime-provider-guide.md`](docs/runtime-provider-guide.md) |
+| Detailed design (40+ documents) | [`docs/详细设计/`](docs/详细设计/) — workflow engine, session layer, storage, security, self-evolution, scheduler, and more |
+| Roadmap | [`docs/产品Roadmap.md`](docs/产品Roadmap.md) |
+
+Nothing here is required reading to run the platform — it is the reasoning behind it.
+
+## Contributing
+
+Contributions are welcome. The short version: both packages must be installed, `npm run typecheck`,
+`npm test` and `npm run build` must pass, and a bug fix needs a test that reproduces the bug.
+Details and the architecture rules that are not negotiable are in **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+
+Security problems should **not** go into a public issue — see **[SECURITY.md](SECURITY.md)**.
+
+## Status
+
+Early but functional: the platform runs, the test suite is green, and the core (agents, workflows,
+skills, memory, multi-agent dispatch, scheduling) is implemented. The edges are still moving — the
+UI, the marketplace integration, and the runtime adapters are the most active areas. Expect breaking
+changes before 1.0.
 
 ---
 
