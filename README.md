@@ -26,6 +26,42 @@
 
 **不适合谁**：想要开箱即用的 SaaS、想托管的团队。这是本地部署的 Web 应用。
 
+## 快速开始
+
+需要 **Node.js ≥ 22.19**；Windows 上还需要 [Git for Windows](https://git-scm.com/download/win)（平台要用到 `bash`）。
+
+```bash
+git clone https://github.com/wenyaozhixing/putongagent.git && cd putongagent
+
+# 1. 装依赖：根目录与 common/ui 是两个独立的包，两边都要装
+npm install --include=dev
+npm --prefix common/ui install --include=dev
+
+# 2. 构建前后端
+npm run build
+
+# 3. 启动，然后用浏览器打开 http://127.0.0.1:8091
+npm run serve
+```
+
+首次启动会要求同意许可条款；同意后进入主界面。接下来三件事：
+
+1. **配置模型**：在设置里加一条模型连接（填 API 地址、密钥、模型名），平台只跑本地，不代你发请求到别处。
+2. **创建 Agent**：在“创建智能体”里描述你要的 Agent，元 Agent 会生成工作区目录（`agent.md` / `skills/` / `knowledge/` / `workflows/`）。
+3. **开口说话**：进入该 Agent 的会话，直接给它任务；长任务它会自己登记后台任务，完成后回来汇报。
+
+源码运行时**数据根就是克隆下来的这个目录**——`agents/`、`runtime/`、`shared-pool/` 都写在里面，删掉目录即清理干净。想放到别处就设 `PROTO_AGENT_HOME=/某个路径`；换端口用 `API_PORT=9000 npm run serve`。
+
+> 想后台常驻而不占着终端：`npm start` / `npm stop` / `npm status`（等价于 `node common/scripts/server.mjs`）。
+> Linux / macOS 上可以改用 `bash common/scripts/install.sh` 装依赖：它除了两者都装，还会写依赖指纹（`node_modules/.deps-fingerprint`），**`npm start` 需要这个指纹才肯启动**；手动用上面两条 `npm install` 装则没有该文件，请用 `npm run serve` 启动。
+
+## 界面
+
+![智能体市场：每个 Agent 是一个可安装、可独立进化的工作区](docs/assets/screenshot-market.png)
+
+上面是市场页（`/market`）：每个卡片都是一个完整的 Agent 工作区。装下来就落在 `agents/<名字>/`，
+是可以直接改、直接 fork、直接用 Git 回滚的普通目录。
+
 ## 特性
 
 - **File-first**：文件系统是唯一事实来源，Git 就是版本、历史与回滚
@@ -34,6 +70,7 @@
 - **工作流可验收**：每个 Unit 有明确的 Gate，通过才进下一步
 - **本地优先**：默认只监听本机，数据不出机器，没有遥测
 - **三端一致**：Linux / macOS / Windows 同一套代码，OS 差异只出现在 `platforms/`
+- **多 Agent 协作**：每个 Agent 独立工作区与 Git 仓库，可互相派活、并行处理互不依赖的任务
 
 ---
 
@@ -97,7 +134,7 @@ PutongAgent/
 │   │   └── storage/           # Git 封装
 │   ├── server/                # HTTP API + 静态服务（UI 与 API 同源单端口）
 │   ├── ui/                    # Web UI（Agent 管理 + 对话 + 资产浏览）
-│   ├── desktop/               # Electron 壳（Windows / macOS）
+│   ├── desktop/               # 桌面版壳（Windows NSIS / macOS Swift），本仓不含发布流水线
 │   ├── dsh-extension/         # DSH 实时流式扩展
 │   ├── scripts/               # 安装 / 启停 / 打包
 │   └── tests/
@@ -150,7 +187,7 @@ Gate  → 验收
 界面是独立包（根目录没有 workspaces），**两边都要装**：
 
 ```bash
-bash common/scripts/install.sh    # 一次装根 + common/ui
+bash common/scripts/install.sh    # 一次装根 + common/ui，并写依赖指纹
 npm run typecheck && npm test     # 类型检查 + 全量用例
 npm run build                     # tsc + 界面构建，产物在 dist/ 与 common/ui/dist/
 ```
